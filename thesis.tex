@@ -31,8 +31,13 @@
  {\newcommand{\lipsum}[1][11-13]{\par And some text: lipsum ##1.\par}}
 %%%%%%%
 \usepackage{longtable}
+\usepackage{mathtools}
+\usepackage{mhchem}
 %%%%%%%
 %\includeonly{chapter-n}
+
+\graphicspath{{figures}}
+
 \begin{document}
 
 \begin{preface}
@@ -62,9 +67,7 @@ The intention is that this should be limited to 1 page.
 \begin{flushleft}
   \renewcommand{\arraystretch}{1.1}
   \begin{tabularx}{\textwidth}{@{}p{12mm}X@{}}
-    LoG   & Laplacian-of-Gaussian \\
-    MSE   & Mean Square error \\
-    PSNR  & Peak Signal-to-Noise ratio \\
+    MCF   & Magnetic confinement fusion\\
   \end{tabularx}
 \end{flushleft}
 \section*{Symbols}
