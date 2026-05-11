@@ -36,6 +36,9 @@
 %%%%%%%
 %\includeonly{chapter-n}
 
+\usepackage[style=numeric,sorting=ynt]{biblatex}
+\addbibresource{references.bib}
+
 \graphicspath{{figures}}
 
 \begin{document}
@@ -104,7 +107,6 @@ The intention is that this should be limited to 1 page.
 \backmatter
 % The bibliography comes after the appendices.
 % You can replace the standard "abbrv" bibliography style by another one.
-\bibliographystyle{abbrv}
-\bibliography{references}
+\printbibliography
 \include{CoC}
 \end{document}
