@@ -40,8 +40,11 @@ More generally, conservation of momentum and energy within multiple species popu
 
 It should be noted that equation \ref{eq:multi_species_boltzmann} is only valid when the number of particles in the volume \(dxdvdt\) is sufficiently large, such that a statistical approach is justified.
 
-\section{Reduced-order models}
+\section{The Maxwellian distribution}
 \label{sec:1_2}
+
+\section{Reduced-order models}
+\label{sec:1_3}
 
 The population functions \(f_i\) provide a detailed description of a gas in terms of position \(x\), velocity \(v\), and time \(t\). Together with equation \ref{eq:multi_species_boltzmann}, they are able to describe behaviors in a gas at small scales in time and position \cite{}. However, gases often exhibit macroscopic behaviors at much larger scales than the previous microscopic phenomena, which can be well described without solving the small scale in full resolution.
 
@@ -52,7 +55,7 @@ Many reduced order models can be derived, depending on the phenomena that are de
 % In some sense, the derivation above is reminding of mean-field approximations (for example, \cite{}).
 
 \subsection{Braginskii equations}
-\label{sec:1_2_1}
+\label{sec:1_3_1}
 
 In order to derive the Braginskii equations \cite{braginskii_transport_1965}, we start from equation \ref{eq:multi_species_boltzmann}. Taking its zeroth moment:
 \begin{equation}
@@ -81,7 +84,7 @@ Finally, taking the second moment \(\int 1/2\,m_i \|v\|^2\,.\,dv\) of \ref{eq:mu
 Equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} are not closed, and one must provide a closure by making use of ad-hoc assumptions. For example, one can neglect the heat flux \(q_i\), and use an equation of state relating pressure and temperature such as \(P = \frac{T_i}{n_i}\) \cite{bodenheimer_numerical_2006}. One can even carry on the procedure above to higher order moments and provide closures for larger moments, with the hope of achieving higher accuracy and of being able to model more phenomena. See for example \cite{mcdonald_extended_2011}.
 
 \subsection{Navier-Stokes equations}
-\label{sec:1_2_2}
+\label{sec:1_3_2}
 
 The Braginskii equations are a generalisation of the Navier-Stokes equations: in the absence of macroscopic electric and magnetic fields, or if the considered particles are not charged, equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} reduce to the Navier-Stokes equations. Namely:
 \begin{equation}
@@ -93,12 +96,30 @@ The Braginskii equations are a generalisation of the Navier-Stokes equations: in
     \label{eq:navier_stokes_momentum}
 \end{equation}
 \begin{equation}
-    \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + q_i) = n_i m_i g_i \cdot V_i + \int m_i \|v\|^2 C_i dv
+    \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + q_i) = n_i m_i g_i \cdot V_i + \int \frac{1}{2} m_i \|v\|^2 C_i dv
     \label{eq:navier_stokes_energy}
 \end{equation}
 
 \section{Coupled plasma-neutral simulations}
-\label{sec:1_3}
+\label{sec:1_4}
+
+The previous two sections show that a fusion plasma can in principle be simulated in at least two ways: using the Boltzmann equation, or using reduced order models such as the Braginskii equations. The two descriptions above are very general: in principle, an arbitrary number of species can be modeled, which interact via the collision terms \(C_i\), or their moments.
+
+A common pattern in the development of plasma edge fusion codes is to use a Braginskii-like model for the ions, and a Boltzmann-like model for the neutrals. This is for example the approach used in the B2 plasma code, with the addition of a lot of simplifications or ad-hoc assumptions \cite{}.
+
+The two populations interact via the collision terms \(C_i\) again. To obtain the source terms from the kinetic population to the fluid population, one can use the estimated distribution \(f_i\) and compute its moments. Specifically, source terms from a kinetic population \(j\) to a fluid population \(i\) are given by:
+\begin{align}
+    S_{n,i,j} &= \int C_{i,j} dv & \text{(mass source)}\\
+    S_{p,i,j} &= \int m_i v C_{i,j} dv & \text{(momentum source)}\\
+    S_{E,i,j} &= \int \frac{1}{2} m_i \|v\|^2 C_{i,j} dv & \text{(energy source)}
+\end{align}
+
+Obtaining source terms from a fluid population to a kinetic population is more difficult, because when using a fluid model, the details of the underlying distribution \(f_i\) are lost. A typical approach is to assume that particles entering the kinetic population follow a Maxwellian distribution. Since a Maxwellian distribution is defined by its intensity \(n(x)\), its mean velocity \(V(x)\), and its temperature \(T(x)\), this means that any reduced order model should at least solve these three moments in order to be coupled with a kinetic simulation.
+
+\subsection{Example of a coupled simulation}
+\label{sec:1_4_1}
+
+\textcolor{red}{Write down an example here.}
 
 \section{Conclusion}
 The final section of the chapter gives an overview of the important results
