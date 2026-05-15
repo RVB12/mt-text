@@ -2,13 +2,13 @@
 \label{cha:intro}
 In this thesis, we present one key contribution to the field of hybrid simulation methods in nuclear fusion: the comparison of estimation methods in a kinetic-diffusion hybrid algorithm. Even if the concepts that were used throughout the development of this thesis have a wide range of applications, the current work was performed with a strong focus on nuclear fusion. Hence, a quick overview of this field full of promises is given in this introduction.
 
-Section \ref{sec:1_1} gives a general introduction to nuclear fusion for energy production: the history of this domain, the nuclear reaction at play, and one of the possible mechanisms to achieve nuclear fusion, namely the tokamak. Section \ref{sec:1_2} goes more in detail in numerical methods for fusion: an overview of existing numerical codes is first given, subsequently, computational bottlenecks of numerical simulations are presented, and finally, a survey of so-called hybrid methods is given. Section \ref{sec:1_3} concludes this chapter by giving the outline of this thesis, and its situation within the broader context of numerical algorithms for nuclear fusion.
+Section \ref{sec:intro_1} gives a general introduction to nuclear fusion for energy production: the history of this domain, the nuclear reaction at play, and one of the possible mechanisms to achieve nuclear fusion, namely the tokamak. Section \ref{sec:intro_2} goes more in detail in numerical methods for fusion: an overview of existing numerical codes is first given, subsequently, computational bottlenecks of numerical simulations are presented, and finally, a survey of so-called hybrid methods is given. Section \ref{sec:intro_3} concludes this chapter by giving the outline of this thesis, and its situation within the broader context of numerical algorithms for nuclear fusion.
 
 \section{Nuclear fusion}
-\label{sec:1_1}
+\label{sec:intro_1}
 
 \subsection{History of tokamaks}
-\label{sec:1_1_1}
+\label{sec:intro_1_1}
 
 The start of the history of tokamaks \cite{azizov_tokamaks_2012} can be traced back to the year 1950, when A. D. Sakharov, later joined by I. E. Tamm, conceived the idea of a controlled thermonuclear reaction through magnetic confinement. The two men quickly got to work on the subject, and by october 1950, they had completed a preliminary blueprint of a magnetic thermonuclear reactor (MTR).
 
@@ -22,7 +22,7 @@ At the end of the 1980s, a new beast started entering the scene: in November 198
 Its construction began in 2007, and full-scale DT-plasma experiments were originally planned for 2027. However, the project has undergone many delays since its start, and the current timeline predicts deuterium tritium experiments not before 2039 \cite{noauthor_few_nodate}.
 
 \subsection{The deuterium tritium reaction}
-\label{sec:1_1_2}
+\label{sec:intro_1_2}
 
 Today, the most promising fusion reaction is the fusion of deuterium and tritium to produce Helium \cite{noauthor_nuclear_nodate,noauthor_fuelling_nodate}:
 \begin{equation}
@@ -35,7 +35,7 @@ This is the reaction that ITER plans to use \cite{noauthor_fuelling_nodate}. Deu
 This process is called tritium breeding. In ITER, this reaction will be implemented via a blanket that contains lithium and covering the reactor wall. 
 
 \subsection{The functioning of a tokamak}
-\label{sec:1_1_3}
+\label{sec:intro_1_3}
 
 A magnetic confinement fusion reactor is obviously a very complex engine whose functioning can not be summarized in a five page introduction. However, this section tries to give a glimpse about the general functioning of a tokamak. This section is mainly based on \cite{fox_single_2020, battaglia_introduction_2020}. Readers interested in a more complete treatment are directed to \cite{goldston_introduction_1995}.
 
@@ -49,26 +49,26 @@ As shown in figure \ref{fig:tokamak}, a tokamak is essentially a torus shaped ch
 \end{figure}
 
 \section{Simulating a reactor}
-\label{sec:1_2}
+\label{sec:intro_2}
 
 Numerical simulations have always played a particularly attractive role in all fields of science and engineering: they allow to obtain preliminary information about a process while avoiding the costs related to executing such a process in real life. Numerical computations can give access to quantities that are otherwise non-trivial to measure (think for example about densities, fluxes, temperatures, pressures, in the core of a reactor). Additionally, simulation codes can be integrated in higher level optimization routines. In those situations, the usual design workflow is reversed: while simulations are classically used to obtain output quantities about a system (densities, fluxes, temperatures, pressures, etc.) given its initial conditions (geometry, reactants initial concentrations, reactants inflows, electromagnetic forces, etc.); optimization routines allow to design initial conditions given desired output quantities.
 
 \subsection{Nuclear fusion codes}
-\label{sec:1_2_1}
+\label{sec:intro_2_1}
 
 The body of existing codes for nuclear fusion is vast. Two very important and influential examples are without doubt the B2 code \cite{braams_computational_1986}, the EIRENE code \cite{reiter_eirene_nodate}, and their many combinations and variants \cite{reiter_eirene_2005}. B2 is a plasma edge fluid code developed in the mid-1980s. EIRENE is a monte-carlo code developed in the early 1980s, initially for neutral transport, but later also applied to more general transport problems. EIRENE has been coupled with multiple plasma solvers, for example B2 and EMC3.
 
 The main code being currently used for ITER is SOLPS-ITER \cite{wiesen_new_2015}, and in some way it can be considered the descendant of B2-EIRENE.
 
 \subsection{The cost of numerical codes}
-\label{sec:1_2_2}
+\label{sec:intro_2_2}
 
 Particle tracing Monte-carlo codes provide unbiased simulations, where the only error is a statistical one that vanishes as computation time is increased. Particle Monte-Carlo codes also provide a straightforward implementation of the physics they model, which makes them easy to interpret. However, the crucial disadvantage of such codes is that they can become expensive when the number of particle collisions becomes high.
 
 As a consequence, an important field of research has been to find methods that alleviate this cost without sacrificing too much on accuracy. For example, multi-level Monte-Carlo algorithms achieve a reduced cost by combining many cheap but coarse estimates of the desired QoIs with few accurate but expensive estimates. Another method is based on much older ideas: the use of fluid equations. (Examples include the Navier-Stokes equations, the diffusion equation, etc.). Fluid equations can be used "as-such" as an approximation for the underlying particle physics. But even another method is to combine cheap but approximate fluid solutions with expensive but accurate particle Monte-Carlo solutions, with the hope to achieve both accuracy and small cost. This leads to so-called "hybrid methods".
 
 \subsection{Hybrid methods}
-\label{sec:1_2_3}
+\label{sec:intro_2_3}
 
 Hybrid methods can be applied to any system that combines large scales and small scales, where the small scales typically make numerical computations difficult. These schemes have been investigated in different fields of research: for example gas dynamics \cite{crouseilles_hybrid_2004}, aerospace applications \cite{sun_hybrid_2004, boyd_hybrid_2011}, plasma physics \cite{crouseilles_asymptotic_2011, crestetto_kineticfluid_2012, mortier_kinetic-diffusion_2022}, or radiation transport \cite{anistratov_computational_2012}. In 1998, a first hybrid method was proposed for nuclear fusion applications \cite{karney_modeling_1998}. (This has been recently implemented in the SOLEDGE2D-EIRENE code \cite{valentinuzzi_two-phases_2019}.)
 
@@ -77,6 +77,6 @@ Hybrid methods can for example be classified in two types: domain decomposition 
 Hybrid methods are often sought to be so-called "asymptotic preserving" (AP). This is a term that was introduced by S. Jin \cite{jin_efficient_1999}. S. Jin defines: "Past experience shows that if, as \(\epsilon\rightarrow0\), the scheme becomes a consistent, stable, and high order accurate discretization of the parabolic equations derived in the same limit from the continuous kinetic equations, then this scheme captures the macroscopic behavior even if the numerical solution is underresolved. We call such schemes asymptotic-preserving (AP)". An underresolved scheme is one that "does not resolve the kinetic scaling characterized by the mean free path , i.e., if \(\Delta t,\Delta x,\gg\epsilon^2 \)".
 
 \section{Thesis outline}
-\label{sec:1_3}
+\label{sec:intro_3}
 
 \lipsum[6-7]
