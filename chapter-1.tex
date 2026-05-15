@@ -1,7 +1,7 @@
 \chapter{Modeling of fusion plasmas}
 \label{cha:1}
 
-One equation is particularly useful for simulating plasmas and gases in general: the Boltzmann-equation. This chapter gives a review of this equation, together with reduced-order models that can be derived from it, and some practical considerations about real nuclear fusion codes.
+One equation is particularly useful for simulating plasmas and gases in general: the Boltzmann equation. This chapter gives a review of this equation, together with reduced-order models that can be derived from it, and some practical considerations about real nuclear fusion codes.
 
 \section{The (multi-species) Boltzmann equation}
 \label{sec:1_1}
@@ -30,32 +30,27 @@ Even when the collision terms \(C_{i,j}\) are not fully specified, useful inform
 Additionally, conservation of momentum and energy within a single species population that collides with itself implies
 \begin{align}
     \int m_i v C_{i,i} dv &= 0\\
-    \int 0.5 m_i v^2 C_{i,i} dv &= 0
+    \int \frac{1}{2} m_i v^2 C_{i,i} dv &= 0
 \end{align}
 More generally, conservation of momentum and energy within multiple species populations that collide with each other implies
 \begin{align}
     \sum_{i,j} \int m_i v C_{i,j} dv &= 0\\
-    \sum_{i,j} \int 0.5 m_i v^2 C_{i,j} dv &= 0\\
+    \sum_{i,j} \int \frac{1}{2} m_i v^2 C_{i,j} dv &= 0\\
 \end{align}
 
 It should be noted that equation \ref{eq:multi_species_boltzmann} is only valid when the number of particles in the volume \(dxdvdt\) is sufficiently large, such that a statistical approach is justified.
 
-\section{The Maxwellian distribution}
+\section{Reduced-order models}
 \label{sec:1_2}
 
-\section{Reduced-order models}
-\label{sec:1_3}
+The population functions \(f_i\) provide a detailed description of a gas in terms of position \(x\), velocity \(v\), and time \(t\). Together with equation \ref{eq:multi_species_boltzmann}, they are able to describe behaviors in a gas at small scales in time and position. However, gases often exhibit macroscopic behaviors at much larger scales than the previous microscopic phenomena, which can be well described without solving the small scale in full resolution.
 
-The population functions \(f_i\) provide a detailed description of a gas in terms of position \(x\), velocity \(v\), and time \(t\). Together with equation \ref{eq:multi_species_boltzmann}, they are able to describe behaviors in a gas at small scales in time and position \cite{}. However, gases often exhibit macroscopic behaviors at much larger scales than the previous microscopic phenomena, which can be well described without solving the small scale in full resolution.
+A simple example is given by diffusion of a simple gas in a container without any external field: at a small scale, particles spread themselves evenly because of random collisions with each other. However, at a large scale, this phenomenon can be approximated in terms of the density of particles only, by means of the diffusion equation \(\partial_t \rho = \Delta \rho\).
 
-(For example think about diffusion of a simple gas in a container without any external field: at a small scale, particles spread themselves evenly because of random collisions with each other. However, at a large scale, this phenomenon can be approximated in terms of the density of particles only, by means of the diffusion equation \(\partial_t \rho = \Delta \rho\).)
-
-Many reduced order models can be derived, depending on the phenomena that are described, physical assumptions, etc. In order to set the scene, we describe two such models: the Navier-Stokes equations, and the Braginskii equations, which are the counterpart of the Navier-Stokes equations for ionized gases (plasmas). The Braginskii equations are also typically used in nuclear fusion codes to describe the plasma, but see section \ref{sec:1_3} below.
-
-% In some sense, the derivation above is reminding of mean-field approximations (for example, \cite{}).
+Many reduced order models can be derived, depending on the phenomena that are described, physical assumptions, etc. In order to set the scene, we describe two such models: the Navier-Stokes equations, and the Braginskii equations, which are the counterpart of the Navier-Stokes equations for ionized gases (plasmas). The Braginskii equations are also typically used in nuclear fusion codes to describe the plasma, but see section \ref{sec:1_2} below.
 
 \subsection{Braginskii equations}
-\label{sec:1_3_1}
+\label{sec:1_2_1}
 
 In order to derive the Braginskii equations \cite{braginskii_transport_1965}, we start from equation \ref{eq:multi_species_boltzmann}. Taking its zeroth moment:
 \begin{equation}
@@ -68,23 +63,29 @@ In order to derive the Braginskii equations \cite{braginskii_transport_1965}, we
 \end{equation}
 The continuity equation expresses conservation of mass: the second term on the left expresses the in or outflow of mass in a volume element, and the right hand side contains all sources and sinks of mass due to interactions with other particles.
 
-Taking the first moment \(\int m_i v\,.\,dv\) of \ref{eq:multi_species_boltzmann}, one obtains the momentum equation:
+Taking the first moment \(\int m_i v\,.\,dv\) of equation \ref{eq:multi_species_boltzmann}, one obtains the momentum equation:
 \begin{equation}
-    \frac{\partial}{\partial t}(m_i n_i V_i) + \nabla_x\cdot(m_i n_i V_i V_i^T) + \nabla_x\cdot P_i = n_i q_i (E + V_i \times B) + n_i m_i F_i + \int m_i v C_i dv
-    \label{eq:braginskii_momentum}
+    \begin{split}
+        \frac{\partial}{\partial t}(m_i n_i V_i) + \nabla_x\cdot(m_i n_i V_i V_i^T) + \nabla_x\cdot P_i\\
+        = n_i q_i (E + V_i \times B) + n_i m_i F_i + \int m_i v C_i dv
+        \label{eq:braginskii_momentum}
+    \end{split}
 \end{equation}
-This equation expresses conservation of momentum: the first two terms on the right expresses the gain of momentum of species \(i\) due to external forces, and the second term on the right expresses the momentum that is exchanged with other species. On the left, the second term represents the transport of momentum due to the bulk flow of particles, and the the third term represents the transport of momentum due to pressure gradients.
+This equation expresses conservation of momentum: the first two terms on the right expresses the gain of momentum of species \(i\) due to external forces, and the second term on the right express the momentum that is exchanged with other species. On the left, the second term represents the transport of momentum due to the bulk flow of particles, and the the third term represents the transport of momentum due to pressure gradients.
 
 Finally, taking the second moment \(\int 1/2\,m_i \|v\|^2\,.\,dv\) of \ref{eq:multi_species_boltzmann}, one obtains the energy equation:
 \begin{equation}
-    \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + h_i) = n_i m_i F_i \cdot V_i + n_i q_i (E \cdot V_i) + \int m_i \|v\|^2 C_i dv
-    \label{eq:braginskii_energy}
+    \begin{split}
+        \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + h_i)\\
+        = n_i m_i F_i \cdot V_i + n_i q_i (E \cdot V_i) + \int m_i \|v\|^2 C_i dv
+        \label{eq:braginskii_energy}
+    \end{split}
 \end{equation}
 
 Equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} are not closed, and one must provide a closure by making use of ad-hoc assumptions. For example, one can neglect the heat flux \(q_i\), and use an equation of state relating pressure and temperature such as \(P = \frac{T_i}{n_i}\) \cite{bodenheimer_numerical_2006}. One can even carry on the procedure above to higher order moments and provide closures for larger moments, with the hope of achieving higher accuracy and of being able to model more phenomena. See for example \cite{mcdonald_extended_2011}.
 
 \subsection{Navier-Stokes equations}
-\label{sec:1_3_2}
+\label{sec:1_2_2}
 
 The Braginskii equations are a generalisation of the Navier-Stokes equations: in the absence of macroscopic electric and magnetic fields, or if the considered particles are not charged, equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} reduce to the Navier-Stokes equations. Namely:
 \begin{equation}
@@ -96,8 +97,11 @@ The Braginskii equations are a generalisation of the Navier-Stokes equations: in
     \label{eq:navier_stokes_momentum}
 \end{equation}
 \begin{equation}
-    \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + q_i) = n_i m_i g_i \cdot V_i + \int \frac{1}{2} m_i \|v\|^2 C_i dv
-    \label{eq:navier_stokes_energy}
+    \begin{split}
+        \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + h_i)\\
+        = n_i m_i g_i \cdot V_i + \int \frac{1}{2} m_i \|v\|^2 C_i dv
+        \label{eq:navier_stokes_energy}
+    \end{split}
 \end{equation}
 
 \section{The Maxwellian distribution}
@@ -112,13 +116,13 @@ This equation was first described by Maxwell in 1859 \cite{maxwell_v_1860}, even
 \section{Coupled plasma-neutral simulations}
 \label{sec:1_4}
 
-The previous two sections show that a fusion plasma can in principle be simulated in at least two ways: using the Boltzmann equation, or using reduced order models such as the Braginskii equations. The two descriptions above are very general: in principle, an arbitrary number of species can be modeled, which interact via the collision terms \(C_i\), or their moments.
+Sections \ref{sec:1_1} and \ref{sec:1_2} show that a fusion plasma can in principle be simulated in at least two ways: using the Boltzmann equation, or using reduced order models such as the Braginskii equations. The two descriptions above are very general: in principle, an arbitrary number of species can be modeled, which interact via the collision terms \(C_i\), or their moments.
 
-A common pattern in the development of plasma edge fusion codes is to use a Braginskii-like model for the ions, and a Boltzmann-like model for the neutrals. This is for example the approach used in the B2 plasma code, with the addition of a lot of simplifications or ad-hoc assumptions \cite{}.
+A common pattern in the development of plasma edge fusion codes is to use a Braginskii-like model for the ions, and a Boltzmann-like model for the neutrals. This is for example the approach used in the B2 plasma code, with the addition of a lot of simplifications or ad-hoc assumptions \cite{braams_computational_1986}.
 
 The two populations interact via the collision terms \(C_i\) again. To obtain the source terms from the kinetic population to the fluid population, one can use the estimated distribution \(f_i\) and compute its moments. Specifically, source terms from a kinetic population \(j\) to a fluid population \(i\) are given by:
 \begin{align}
-    S_{n,i,j} &= \int C_{i,j} dv & \text{(mass source)}\\
+    S_{n,i,j} &= \int C_{i,j} dv & \text{(particle source)}\\
     S_{p,i,j} &= \int m_i v C_{i,j} dv & \text{(momentum source)}\\
     S_{E,i,j} &= \int \frac{1}{2} m_i \|v\|^2 C_{i,j} dv & \text{(energy source)}
 \end{align}
@@ -128,11 +132,15 @@ Obtaining source terms from a fluid population to a kinetic population is more d
 \subsection{Example of a coupled simulation}
 \label{sec:1_4_1}
 
-\textcolor{red}{Write down an example here.}
+We illustrate the concept of coupled kinetic-fluid simulation with an example from \cite{mortier_advanced_2020}, based itself on \cite{ghoos_accuracy-based_2019}. The numerical experiment consists of the toroidal section of the plasma, and assumes a constant plasma temperature of \(40\) eV throughout the domain \([0, L] = [0, 0.1]\). Figure \ref{fig:coupled_simulation} shows the plasma density at different iteration of a coupled simulation. Clearly, the plasma density converges to a solution.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{coupled_simulation.png}
+    \caption{Plasma density at different iterations of a coupled simulation. From~\cite{mortier_advanced_2020}.}
+    \label{fig:coupled_simulation}
+\end{figure}
 
 \section{Conclusion}
-The final section of the chapter gives an overview of the important results
-of this chapter. This implies that the introductory chapter and the
-concluding chapter don't need a conclusion.
 
-\lipsum[66]
+This chapter gave a very short overview of the principles underlying the modelling of fusion plasmas. A presentation was given of the Boltzmann equation, reduced order models with inclusion of the Braginskii equations and of the Navier-Stokes equations, and the Maxwell distribution. The chapter ended with an explanation of coupled fluid-kinetic simulations and a real-life example.
