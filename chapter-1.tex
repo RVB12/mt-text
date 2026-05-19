@@ -1,10 +1,58 @@
-\chapter{Modeling of fusion plasmas}
+\chapter{Introduction}
 \label{cha:1}
+In this thesis, we present one contribution to the field of hybrid simulation methods in nuclear fusion: the comparison of estimation methods in a kinetic-diffusion hybrid algorithm. Even if the concepts that were used throughout the development of this thesis have a wide range of applications, the current work was performed with a strong focus on nuclear fusion. Hence, an overview of this field is given in this introduction.
 
-One equation is particularly useful for simulating plasmas and gases in general: the Boltzmann equation. This chapter gives a review of this equation, together with reduced-order models that can be derived from it, and some practical considerations about real nuclear fusion codes.
+Section \ref{sec:1_1} gives a general introduction to nuclear fusion for energy production: the history of this domain, the nuclear reaction at play, and one of the possible mechanisms to achieve nuclear fusion, namely the tokamak. Section \ref{sec:1_2} goes more in detail in simulation methods for fusion: the Boltzmann equation is presented, together with reduced order models, the Maxwellian distribution, coupled plasma-neutral simulations, computational bottlenecks, and hybrid methods. Section \ref{sec:1_3} concludes this chapter by giving the outline of this thesis, and its situation within the broader context of numerical algorithms for nuclear fusion.
 
-\section{The (multi-species) Boltzmann equation}
+\section{Nuclear fusion}
 \label{sec:1_1}
+
+\subsection{History of tokamaks}
+\label{sec:1_1_1}
+
+The start of the history of tokamaks \cite{azizov_tokamaks_2012} can be traced back to the year 1950, when A. D. Sakharov, later joined by I. E. Tamm, conceived the idea of a controlled thermonuclear reaction through magnetic confinement. The two men quickly got to work on the subject, and by october 1950, they had completed a preliminary blueprint of a magnetic thermonuclear reactor (MTR).
+
+For the next two decades, through the construction and analysis of a succession of different generations of reactors, the USSR was the pioneering nation in this field, and actually practically the only active one. This period met and fruitfully solved the first "childhood diseases" of tokamaks, such as the need for chamber baking in order to prevent the outgassing of impurities from the reactor casing, or the effects of undesirable scattered magnetic fields entering the reactor. Finally, in 1969, it was concluded for the first time that fusion had been achieved in the Russian T-3A tokamak. More generally, 1969 was a year of major triumph for tokamaks, with the verification of an important experimental results: the measurement of the "energy transport lifetime", \(\tau_E\), up to 50 times higher than the "Bohm time". This concluded a period of numerous theoretical developments, such as methods for solving the kinetic equation for toroidal plasmas, the Shafranov-Kruskal criterion for plasma stability, or the Mirnov scaling for the plasma energy lifetime. It is also during this period that the so-called "disruption instability" was discovered. This is the most dangerous instability in tokamaks and is still an important aspect of modern tokamaks.
+
+From this period on, tokamaks would gain widespread attention, and tokamak facilities would be built all around the world. In 2012, more than 200 tokamaks had been built on earth. (In 1969, only one of them existed outside of the USSR).
+
+Numerous experiments would be carried out for the next 30 years, from the 1970s to the 1990s. For example, auxiliary plasma heating facilities would be investigated, including electron cyclotron resonance, neutral beam injection, or adiabatic compression. (These additional heating methods are needed because Ohmic heating of the plasma on its own is not enough to bring a plasma to high enough temperatures for fusion. For example, ITER is planned to use two of the above systems: neutral beam injection, Electron Cyclotron Resonance Heating, and additionally Ion Cyclotron Resonance Heating \cite{noauthor_external_nodate}). Other investigated questions include the effect and optimisation of the shape of the plasma cross-section, the study of different materials for the reactor wall, and results on the disruption instability. In 1983, the "Joint European Torus" (JET) reactor was commissioned in Culham, UK. This reactor achieved many impressive results: in 1997 for example, it achieved a record power of 16.1 MW through deuterium-tritium fusion, a record which still holds today. Other notable reactors include: TFTR (USA), EAST (China), KSTAR (South Korea), WEST (France), and many others.
+
+At the end of the 1980s, a new beast started entering the scene: in November 1985, the proposal of a joint international new-generation tokamak was presented by the USSR. This would lead to the international thermonuclear experimental reactor, or ITER, with currently seven participating members: China, the European Union, India, Japan, Korea, Russia, and the United States. The project has multiple goals, but the most important one is probably reaching for the first time net energy gain, with \(Q = P_{fus} / P_{aux} = 10\).
+Its construction began in 2007, and full-scale DT-plasma experiments were originally planned for 2027. However, the project has undergone many delays since its start, and the current timeline predicts deuterium tritium experiments not before 2039 \cite{noauthor_few_nodate}.
+
+\subsection{The deuterium tritium reaction}
+\label{sec:1_1_2}
+
+Today, the most promising fusion reaction is the fusion of deuterium and tritium to produce Helium \cite{noauthor_nuclear_nodate,noauthor_fuelling_nodate}:
+\begin{equation}
+    \ce{^2H + ^3H -> ^4He + 3.5\ \text{MeV} + n + 14.1\ \text{MeV}}
+\end{equation}
+This is the reaction that ITER plans to use \cite{noauthor_fuelling_nodate}. Deuterium is naturally widely available: one cubic meter of sea water contains 33 grams of deuterium; hence, the production of deuterium on an industrial scale is is already routinely executed. Tritium on the other hand is much more scarse, but the neutrals of the deuterium-tritium reaction itself provide a solution through an additional reaction with lithium:
+\begin{equation}
+    \ce{^6_3Li + n -> ^4_2He + ^3_1H + 4.8 \text{MeV}}
+\end{equation}
+This process is called tritium breeding. In ITER, this reaction will be implemented via a blanket that contains lithium and covering the reactor wall. 
+
+\subsection{The functioning of a tokamak}
+\label{sec:1_1_3}
+
+A magnetic confinement fusion reactor is obviously a very complex engine whose functioning can not be summarized in a five page introduction. However, this section tries to give a glimpse about the general functioning of a tokamak. This section is mainly based on \cite{fox_single_2020, battaglia_introduction_2020}. Readers interested in a more complete treatment are directed to \cite{goldston_introduction_1995}.
+
+As shown in figure \ref{fig:tokamak}, a tokamak is essentially a torus shaped chamber, surrounded by toroidal coils and poloidal coils. The combination of those two types of coils creates an helicoidal magnetic field. The purpose of this magnetic field is as follows: during operation, a tokamak is filled with ionized particles that are driven to induce a current in the toroidal direction (this can be done in different ways, the main ones being radio frequency current drive and neutral beam injection). The combination of this current with Larmor precession around the magnetic field lines induces a gyrational movement of the particles: the particles move in the toroidal direction, while rotating around the magnetic fields lines. Any external force that is perpendicular to the magnetic field, such as gravity or the centrifugal force, will cause the particles to drift. However, regarding gravity, since the the magnetic field lines close on themselves in the horizontal plane, this force has no net effect on the particles over a complete cycle. Regarding the centrifugal force, the magnetic field lines also close on themselves in any cross-sectional plane, and as a consequence, the same principle applies.
+
+\begin{figure}
+    \centering
+    \includegraphics{tokamak.png}
+    \caption{Coils, magnetic fields, and current in a tokamak. From \cite{li_optimal_2014}.}
+    \label{fig:tokamak}
+\end{figure}
+
+\section{Simulating a reactor}
+\label{sec:1_2}
+
+\subsection{The (multi-species) Boltzmann equation}
+\label{sec:1_2_1}
 
 Consider a gas consisting of possibly multiple species. For example, this typically includes neutrals, ions, and electrons, different atoms, different isotopes of an atom, atoms in excited states or in ground states, etc. A statistical description of such a gas can be given by a set of population functions \(f_i(x,v,t)\), where \(x\) corresponds to position, \(v\) to velocity, \(t\) to time, and \(i\) to the species index \cite{braginskii_transport_1965}. \(f_i(x,v,t)dxdvdt\) then describes how much particles of a given species are contained within the infinitesimal volume \(dxdvdt\). The dynamics of the \(f_i\) can be described by a Boltzmann equation:
 \begin{equation}
@@ -16,7 +64,7 @@ The second term describes the in and out flow of particles in a volume \(dxdvdt\
     F_i = q_i (E + v\times B) + m_i g
     \label{eq:multi_species_boltzmann_macro_forces}
 \end{equation}
-; even if gravity is often neglected in plasma computations. The collision term actually corresponds to forces acting on particles too, but microscopic forces, such as close-distance Coulomb repulsion or attraction between particles. A species \(i\) can undergo collisions with all other species, including itself. As a consequence, the collision term is actually a sum over collision terms with all other species:
+; even if gravity is often neglected in plasma computations. The collision term actually corresponds to forces acting on particles too, but microscopic forces, such as close-distance Coulomb repulsion or attraction between particles, or nuclear forces. A species \(i\) can undergo collisions with all other species, including itself. As a consequence, the collision term is actually a sum over collision terms with all other species:
 \begin{equation}
     C_i = \sum_{j} C_{i,j}(f_i,f_j)
 \end{equation}
@@ -40,8 +88,8 @@ More generally, conservation of momentum and energy within multiple species popu
 
 It should be noted that equation \ref{eq:multi_species_boltzmann} is only valid when the number of particles in the volume \(dxdvdt\) is sufficiently large, such that a statistical approach is justified.
 
-\section{Reduced-order models}
-\label{sec:1_2}
+\subsection{Reduced-order models}
+\label{sec:1_2_2}
 
 The population functions \(f_i\) provide a detailed description of a gas in terms of position \(x\), velocity \(v\), and time \(t\). Together with equation \ref{eq:multi_species_boltzmann}, they are able to describe behaviors in a gas at small scales in time and position. However, gases often exhibit macroscopic behaviors at much larger scales than the previous microscopic phenomena, which can be well described without solving the small scale in full resolution.
 
@@ -49,8 +97,8 @@ A simple example is given by diffusion of a simple gas in a container without an
 
 Many reduced order models can be derived, depending on the phenomena that are described, physical assumptions, etc. In order to set the scene, we describe two such models: the Navier-Stokes equations, and the Braginskii equations, which are the counterpart of the Navier-Stokes equations for ionized gases (plasmas). The Braginskii equations are also typically used in nuclear fusion codes to describe the plasma, but see section \ref{sec:1_2} below.
 
-\subsection{Braginskii equations}
-\label{sec:1_2_1}
+\subsubsection{Braginskii equations}
+\label{sec:1_2_2_1}
 
 In order to derive the Braginskii equations \cite{braginskii_transport_1965}, we start from equation \ref{eq:multi_species_boltzmann}. Taking its zeroth moment:
 \begin{equation}
@@ -84,8 +132,8 @@ Finally, taking the second moment \(\int 1/2\,m_i \|v\|^2\,.\,dv\) of \ref{eq:mu
 
 Equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} are not closed, and one must provide a closure by making use of ad-hoc assumptions. For example, one can neglect the heat flux \(q_i\), and use an equation of state relating pressure and temperature such as \(P = \frac{T_i}{n_i}\) \cite{bodenheimer_numerical_2006}. One can even carry on the procedure above to higher order moments and provide closures for larger moments, with the hope of achieving higher accuracy and of being able to model more phenomena. See for example \cite{mcdonald_extended_2011}.
 
-\subsection{Navier-Stokes equations}
-\label{sec:1_2_2}
+\subsubsection{Navier-Stokes equations}
+\label{sec:1_2_2_2}
 
 The Braginskii equations are a generalisation of the Navier-Stokes equations: in the absence of macroscopic electric and magnetic fields, or if the considered particles are not charged, equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} reduce to the Navier-Stokes equations. Namely:
 \begin{equation}
@@ -104,8 +152,8 @@ The Braginskii equations are a generalisation of the Navier-Stokes equations: in
     \end{split}
 \end{equation}
 
-\section{The Maxwellian distribution}
-\label{sec:1_3}
+\subsection{The Maxwellian distribution}
+\label{sec:1_2_3}
 
 One distribution is of particular importance for the kinetic theory of gases: the drifting Maxwellian velocity distribution. It describes the velocity distribution of a gas that has reached thermodynamic equilibrium. In three dimensions, the distribution is given by
 \begin{equation}
@@ -113,8 +161,8 @@ One distribution is of particular importance for the kinetic theory of gases: th
 \end{equation}
 This equation was first described by Maxwell in 1859 \cite{maxwell_v_1860}, even if nowadays the given proof is generally considered to be incorrect. A more complete proof was given later by Boltzmann and Lorentz. The latter proof relies on the assumption of molecular chaos, which is nowadays seen as unjustified too. However, the derivation still gives many useful insights and mathematical relations. For an introduction to the subject, see for example \cite{jeans_introduction_2009}.
 
-\section{Coupled plasma-neutral simulations}
-\label{sec:1_4}
+\subsection{Coupled plasma-neutral simulations}
+\label{sec:1_2_4}
 
 Sections \ref{sec:1_1} and \ref{sec:1_2} show that a fusion plasma can in principle be simulated in at least two ways: using the Boltzmann equation, or using reduced order models such as the Braginskii equations. The two descriptions above are very general: in principle, an arbitrary number of species can be modeled, which interact via the collision terms \(C_i\), or their moments.
 
@@ -129,8 +177,8 @@ The two populations interact via the collision terms \(C_i\) again. To obtain th
 
 Obtaining source terms from a fluid population to a kinetic population is more difficult, because when using a fluid model, the details of the underlying distribution \(f_i\) are lost. A typical approach is to assume that particles entering the kinetic population follow a Maxwellian distribution. Since a Maxwellian distribution is defined by its intensity \(n(x)\), its mean velocity \(V(x)\), and its temperature \(T(x)\), this means that any reduced order model should at least solve these three moments in order to be coupled with a kinetic simulation.
 
-\subsection{Example of a coupled simulation}
-\label{sec:1_4_1}
+\subsubsection{Example of a coupled simulation}
+\label{sec:1_2_4_1}
 
 We illustrate the concept of coupled kinetic-fluid simulation with an example from \cite{mortier_advanced_2020}, based itself on \cite{ghoos_accuracy-based_2019}. The numerical experiment consists of the toroidal section of the plasma, and assumes a constant plasma temperature of \(40\) eV throughout the domain \([0, L] = [0, 0.1]\). Figure \ref{fig:coupled_simulation} shows the plasma density at different iteration of a coupled simulation. Clearly, the plasma density converges to a solution.
 
@@ -141,6 +189,65 @@ We illustrate the concept of coupled kinetic-fluid simulation with an example fr
     \label{fig:coupled_simulation}
 \end{figure}
 
-\section{Conclusion}
+\subsection{The cost of numerical codes and hybrid methods}
+\label{sec:1_2_5}
 
-This chapter gave a very short overview of the principles underlying the modelling of fusion plasmas. A presentation was given of the Boltzmann equation, reduced order models with inclusion of the Braginskii equations and of the Navier-Stokes equations, and the Maxwell distribution. The chapter ended with an explanation of coupled fluid-kinetic simulations and a real-life example.
+Equation \ref{eq:multi_species_boltzmann} can be simulated in a straightforward manner using particle Monte-Carlo codes. Such codes provide unbiased simulations, where the only error is a statistical one that vanishes as computation time is increased. Particle Monte-Carlo codes also provide a straightforward implementation of the physics they model, which makes them easy to interpret. However, the crucial disadvantage of such codes is that when the number of particle collisions becomes high, they can become computationaly expensive, given a certain variance to attain on the estimated quantities.
+
+As a consequence, an important field of research is to find methods that alleviate this cost without sacrificing too much on accuracy. The first natural idea is to use fluid-like equation such as the Braginskii equations or the Navier-Stokes equations mentioned above. Those methods are accurate when the number of particle collisions is high. However, when the number of particle collisions is low, such models usually lose their accuracy.
+
+We thus have two type of models at hand: kinetic models, which are only tractable when the number of particle collisions is low, and fluid models, which are only accurate when the number of collisions is high. At first sight, the approach to follow should be clear: if the problem at hand has a large collisionality, then one should use a fluid-like model. On the other hand, if the problem at hand has a low collisionality, then one should use a kinetic model.
+
+However, there is a remaining problem with this last approach: some problems exhibit both regions of high collisionality and regions of low collisionality in their spatial domain. In this case, neither of the two type of models above will provide a tractable solution: kinetic models will be computationally too expensive in the regions of high collisionality, and fluid models will not be accurate in the regions of low collisionality.
+
+This leads to the idea of hybrid methods: combine both a fluid-like model and a kinetic model. Such methods should be designed such that the kinetic model prevails in regions of low collitionality, and such that the fluid model prevails in regions of high collitionality.
+
+Multiple approaches have already been tried out. In domain decomposition methods, the computational domain is split into regions that are solved kinetically and regions that are solved fluidly. However, such methods have two disadvantages. First, the coupling between fluid and kinetic regions can be difficult. And second, the partitioning of the complete domain in kinetic and fluid regions can be tedious and require expensive manual labor. Examples of domain decomposition methods include \cite{dimarco_domain_2008, crouseilles_hybrid_2004}.
+
+In "fully" hybrid methods, the particle distribution is split into kinetic and fluid populations that interact via sources and sinks. (In some sense, this is similar to the coupling between plasma and neutrals in fusion simulations). Examples include \cite{horsten_hybrid_2020, horsten_hybrid_2020-1, karney_modeling_1998}.
+
+The hybrid method used in this thesis is even of another type. The algorithm is completely particle based, and in this sense, it is similar to kinetic schemes. However, multiple kinetic steps are aggregated into a single diffusive step, hence reducing the cost of the algorithm compared to the "true" kinetic algorithm.
+
+Hybrid methods can be applied to any system that combines large scales and small scales, where the small scales typically make numerical computations difficult. These schemes have been investigated in different fields of research: for example gas dynamics \cite{crouseilles_hybrid_2004}, aerospace applications \cite{sun_hybrid_2004, boyd_hybrid_2011}, plasma physics \cite{crouseilles_asymptotic_2011, crestetto_kineticfluid_2012, mortier_kinetic-diffusion_2022}, or radiation transport \cite{anistratov_computational_2012}. In 1998, a first hybrid method was proposed for nuclear fusion applications \cite{karney_modeling_1998}. (This has been recently implemented in the SOLEDGE2D-EIRENE code \cite{valentinuzzi_two-phases_2019}.)
+
+Hybrid methods are often sought to be so-called "asymptotic preserving" (AP). This is a term that was introduced by S. Jin \cite{jin_efficient_1999}. S. Jin defines: "Past experience shows that if, as \(\epsilon\rightarrow0\), the scheme becomes a consistent, stable, and high order accurate discretization of the parabolic equations derived in the same limit from the continuous kinetic equations, then this scheme captures the macroscopic behavior even if the numerical solution is underresolved. We call such schemes asymptotic-preserving (AP)". An underresolved scheme is one that "does not resolve the kinetic scaling characterized by the mean free path , i.e., if \(\Delta t,\Delta x,\gg\epsilon^2 \)".
+
+\subsection{Short overview of nuclear fusion codes}
+\label{sec:1_2_6}
+
+The body of existing codes for nuclear fusion is vast and the present section is by no means exhaustive. Two very important and influential examples are without doubt the B2 code \cite{braams_computational_1986}, the EIRENE code \cite{reiter_eirene_nodate}, and their many combinations and variants \cite{reiter_eirene_2005}. B2 is a plasma edge fluid code developed in the mid-1980s. EIRENE is a monte-carlo code developed in the early 1980s, initially for neutral transport, but later also applied to more general transport problems. EIRENE has been coupled with multiple plasma solvers, for example B2 and EMC3.
+
+The main code being currently used for ITER is SOLPS-ITER \cite{wiesen_new_2015}, and in some way it can be considered the descendant of B2-EIRENE.
+
+\section{Situation of this thesis and thesis outline}
+\label{sec:1_3}
+
+\subsection{Situation of this thesis}
+\label{sec:1_3_1}
+
+This thesis considers deuterium neutrals in a plasma background of deuterium ions and electrons. The focus of this thesis is on the neutrals.
+
+Three interactions between the deuterium neutrals and the plasma background are considered: radiative recombination, electron impact ionisation, and charge-exchange collisions.
+
+Charge-exchange collisions are modelled via a Bhatnagar-Gross-Krook collision operator (BGK operator) \cite{bhatnagar_model_1954}. This collision operator reads 
+\begin{equation}
+    R_{cx} \mathcal{M}\biggl(\int f_n dv - f_n\biggr)
+\end{equation}
+, where \(R_{cx}\) is the charge-exchange collision rate, \(\mathcal{M}\) is a Maxwellian distribution that depends on the plasma background, and \(f_n\) is the distribution of neutrals in velocity-space phase space. The BGK operator provides a simplification for more general collision operators, but that makes it more tractable. The BGK operator is a "relaxation" operator. It assumes that the general effect of collisions between the neutrals and the plasma background is to bring the neutral density back to an equilibrium distribution, and that the rate at which this happens is given by the collision frequency \(R_{cx}\).
+
+Radiative recombination is modelled as a source \(S\) independent of the neutral distribution. Electron impact ionization is modeled as a sink proportional to the neutral distribution: \(R_i f_n\).
+
+Additionally, only steady-state of the deuterium neutrals is considered.
+
+Furthermore, since the deuterium neutrals carry no charge, and since gravity is neglected, no macroscopic force is acting on the neutrals.
+
+As consequence, the kinetic equation describing the neutrals is given by
+\begin{equation}
+    v\cdot\nabla_x f_n = S - R_if_n + R_{cx} \mathcal{M}\biggl(\int f_n dv - f_n\biggr)
+    \label{eq:neutrals_boltzmann_bgk_steady_state}
+\end{equation}
+
+\subsection{Thesis outline}
+\label{sec:1_3_2}
+
+This chapter introduced the necessary general background regarding nuclear fusion and numerical simulations in nuclear fusion. The next chapter goes more in detail into the particular hybrid method used in this thesis: the kinetic-diffusion algorithm (KDMC). Finally, the third chapter presents the work performed during this thesis: the comparison of fluid estimation methods in KDMC.
