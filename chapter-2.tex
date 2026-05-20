@@ -17,8 +17,33 @@ The steady-state solution is then given by
     f_n=\int_0^\infty \varphi_n dt
 \end{equation}
 
-\section{Advection-diffusion limit of the Boltzmann-BGK equation}
+\section{Particle Monte-Carlo simulation of the Boltzmann-BGK equation}
 \label{sec:2_2}
+
+The pseudo-time Boltzmann-BGK equation \ref{eq:neutrals_boltzmann_bgk_pseudo_time} corresponds to a velocity-jump process where particles are sampled from the source term \(S\) at \(t=0\), undergo charge-exchange collisions at a rate \(R_{cx}\) where the new velocity is sampled from \(\mathcal{M}\), and are ionized at a rate \(R_i\).
+
+This process can be simulated in different ways. \cite{mortier_advanced_2020} presents three of them: the "analog type" simulation, the "non-analog collision type" simulation, and the "non-analog track-length type" simulation. The main difference between non-analog and analog simulations is that in the former, ionization events are simulated explicitly, whereas in the the latter, these are mimicked by assigning a weight to each particle and progressively decreasing this weight throughout the particle simulation. This means that in non-analog simulation, simulated particles actually represent multiple "real" particles, or parts of a "real" particle. The main advantage of non-analog simulations is that it allows particles to reach regions of the computational domain that would otherwise receive very small contributions, because of particles being ionised before reaching it.
+
+In this thesis, particles are simulated using a non-analog track-length type simulation.
+
+Formally, it can be described as:
+\begin{align}
+    (x(0), v(0)) &= (x_0,v_0)\\
+    \frac{dx}{dt} &= v\\
+    v &= v_k\text{ for } t\in[t_k,t_{k+1})\\
+    t_{k+1} &\text{ is the solution of } \int_{t_k}^{t_{k+1}}R_{cx} dt = \epsilon_k \text{ with } \epsilon_k\sim\mathcal{E}(1)\\
+    w(0) &= w_0\\
+    w(t) &= e^{-\int_{t_k}^{t}R_i d\tau} \text{ for } t\in[t_k,t_{k+1})
+\end{align}
+, where \(\mathcal{E}(1)\) is the exponential distribution with mean \(1\).
+
+Because of the linearity of equation \ref{eq:neutrals_boltzmann_bgk_pseudo_time}, there is actually quite some flexibility in how to choose \(x_0\), \(v_0\) and \(w_0\). One can assign particles to any initial position in the computational domain, as long as their weight are adapted such that the "total weight" of particles in any subregion \(\bar{\mathcal{D}}\) of the computational domain \(\mathcal{D}\) matches with the source strength \(S\) in this region. That is, we must have:
+\begin{equation}
+    \sum_{l\text{ s.t. }x_{0,l}\in\bar{\mathcal{D}}} w_{0,l} = \int_{\bar{\mathcal{D}}} \biggl(\int S dv\biggr) dx\qquad \forall \bar{\mathcal{D}}\subset\mathcal{D}
+\end{equation}
+, with \(w_{0,l}\) and \(x_{0,l}\) the initial weight and position respectively of particle \(l\).
+
+For all numerical experiments in this thesis, it can be observed in an empirical way that a good choice for the distribution of initial position of particles is to distribute them uniformly over the computational domain. This choice tends to spread the variance on the estimated quantities quite equally over the whole computational domain. \textcolor{red}{[maybe add some illustrative figures here]}.
 
 \lipsum[77]
 
