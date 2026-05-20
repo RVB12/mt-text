@@ -7,11 +7,13 @@ The work in this thesis builds upon one hybrid method in particular: the so-call
 \label{sec:2_1}
 
 As presented in \cite[sec. 2.1]{mortier_advanced_2020}, introducing a so-called pseudo-time, the steady-state Boltzmann-BGK equation \ref{eq:neutrals_boltzmann_bgk_steady_state} can be rewritten as 
-\begin{align}
-    \frac{\partial\varphi_n}{\partial t} + v\cdot\nabla_x \varphi_n = - R_i \varphi_n + R_{cx} \mathcal{M}\biggl(\int \varphi_n dv - \varphi_n\biggr)\\
-    \varphi_n(t=0) = S
-    \label{eq:neutrals_boltzmann_bgk_pseudo_time}
-\end{align}
+\begin{subequations}
+    \begin{align}
+        \frac{\partial\varphi_n}{\partial t} + v\cdot\nabla_x \varphi_n = - R_i \varphi_n + R_{cx} \mathcal{M}\biggl(\int \varphi_n dv - \varphi_n\biggr)\\
+        \varphi_n(t=0) = S
+    \end{align}
+\label{eq:neutrals_boltzmann_bgk_pseudo_time}
+\end{subequations}
 The steady-state solution is then given by
 \begin{equation}
     f_n=\int_0^\infty \varphi_n dt
@@ -24,17 +26,18 @@ The pseudo-time Boltzmann-BGK equation \ref{eq:neutrals_boltzmann_bgk_pseudo_tim
 
 This process can be simulated in different ways. \cite{mortier_advanced_2020} presents three of them: the "analog type" simulation, the "non-analog collision type" simulation, and the "non-analog track-length type" simulation. The main difference between non-analog and analog simulations is that in the former, ionization events are simulated explicitly, whereas in the the latter, these are mimicked by assigning a weight to each particle and progressively decreasing this weight throughout the particle simulation. This means that in non-analog simulation, simulated particles actually represent multiple "real" particles, or parts of a "real" particle. The main advantage of non-analog simulations is that it allows particles to reach regions of the computational domain that would otherwise receive very small contributions, because of particles being ionised before reaching it.
 
-In this thesis, particles are simulated using a non-analog track-length type simulation.
-
-Formally, it can be described as:
-\begin{align}
-    (x(0), v(0)) &= (x_0,v_0)\\
-    \frac{dx}{dt} &= v\\
-    v &= v_k\text{ for } t\in[t_k,t_{k+1})\\
-    t_{k+1} &\text{ is the solution of } \int_{t_k}^{t_{k+1}}R_{cx} dt = \epsilon_k \text{ with } \epsilon_k\sim\mathcal{E}(1)\\
-    w(0) &= w_0\\
-    w(t) &= e^{-\int_{t_k}^{t}R_i d\tau} \text{ for } t\in[t_k,t_{k+1})
-\end{align}
+In this thesis, particles are simulated using a non-analog track-length type simulation. Formally, this simulation can be described as:
+\begin{subequations}
+    \begin{align}
+        (x(0), v(0)) &= (x_0,v_0)\\
+        \frac{dx}{dt} &= v\\
+        v &= v_k\text{ for } t\in[t_k,t_{k+1})\\
+        t_{k+1} &\text{ is the solution of } \int_{t_k}^{t_{k+1}}R_{cx} dt = \epsilon_k \text{ with } \epsilon_k\sim\mathcal{E}(1)\\
+        w(0) &= w_0\\
+        w(t) &= e^{-\int_{t_k}^{t}R_i d\tau} \text{ for } t\in[t_k,t_{k+1})
+    \end{align}
+\label{eq:neutrals_nonanalogtracklength}
+\end{subequations}
 , where \(\mathcal{E}(1)\) is the exponential distribution with mean \(1\).
 
 Because of the linearity of equation \ref{eq:neutrals_boltzmann_bgk_pseudo_time}, there is actually quite some flexibility in how to choose \(x_0\), \(v_0\) and \(w_0\). One can assign particles to any initial position in the computational domain, as long as their weight are adapted such that the "total weight" of particles in any subregion \(\bar{\mathcal{D}}\) of the computational domain \(\mathcal{D}\) matches with the source strength \(S\) in this region. That is, we must have:
@@ -67,15 +70,64 @@ where \(n_n = \int f_n dv\), and \(g=\mathcal{O}(1)\).
 Substituting equation \ref{eq:neutral_distribution_maxwellian_plus_correction} in \ref{eq:neutrals_boltzmann_bgk_steady_state_diffscal}, taking the first moment \(\int v\,.\,dv\) of the resulting equation, and neglecting non-dominant terms as \(\epsilon\rightarrow0\), one obtains the steady-state advection-diffusion equation
 \begin{equation}
     \nabla_x\cdot(u\rho) = \nabla_x\cdot\biggl(\frac{1}{R_{cx}} \nabla_x(T\rho)\biggr)
-    \label{eq:neutral_density_advection_diffusion}
+    \label{eq:neutral_density_fluid_limit_advection_diffusion}
 \end{equation}
 
-For more details on the derivation of equation \ref{eq:neutral_density_advection_diffusion}, we refer to \cite{othmer_diffusion_2000,mortier_advanced_2020,mortier_kinetic-diffusion_2022}.
+For more details on the derivation of equation \ref{eq:neutral_density_fluid_limit_advection_diffusion}, we refer to \cite{othmer_diffusion_2000,mortier_advanced_2020,mortier_kinetic-diffusion_2022}.
 
 \section{The kinetic-diffusion algorithm}
-\label{sec:2_3}
+\label{sec:2_4}
 
-\lipsum[77]
+Sections \ref{sec:2_1} and \ref{sec:2_2} showed how equation \ref{eq:neutrals_boltzmann_bgk_steady_state} can be simulated in an unbiased way with a particle Monte-Carlo method. However, when \(\epsilon\rightarrow0\), the number of collisions becomes high, and as a consequence, such simulations become expensive. On the other hand, section \ref{sec:2_3} showed how an advection-diffusion limit of \ref{eq:neutrals_boltzmann_bgk_steady_state} can be derived. 
+
+The first observation one can make is that, for spatially constant \(R_{cx}\), this advection-diffusion limit is the Fokker-Planck equation of the stochastic differential equation
+\begin{equation}
+    dX = udt + \sqrt{\frac{2T}{R_{cx}}}dW
+    \label{eq:neutral_density_fluid_limit_sde}
+\end{equation}
+A straightforward Euler-Maruyama discretization of \ref{eq:neutral_density_fluid_limit_sde} is provided by
+\begin{align}
+    X^{k+1} &= X^k + u\Delta t + \sqrt{\frac{2T}{R_{cx}}\Delta t}\xi^k
+    \label{eq:neutral_density_fluid_limit_sde_eulermaruyama}
+\end{align}
+, where \(\xi^k\sim\mathcal{N}(0,1)\). Equations \ref{eq:neutral_density_fluid_limit_sde} and \ref{eq:neutral_density_fluid_limit_sde_eulermaruyama} are interesting because they provide an approximation of the kinetic process \ref{eq:neutrals_nonanalogtracklength} whose cost does not depend on the mean-free path \(\epsilon\), but only on the time step \(\Delta t\).
+
+Here comes then the main idea of KDMC: combine kinetic steps from \ref{eq:neutrals_nonanalogtracklength} with fluid steps from \ref{eq:neutral_density_fluid_limit_sde_eulermaruyama}. More precisely, execute first one kinetic flight according to \ref{eq:neutral_density_fluid_limit_sde_eulermaruyama}, and for the remainder of the time step at which the kinetic flight ends, execute a fluid step \ref{eq:neutral_density_fluid_limit_sde_eulermaruyama}. This is summarized in figure \ref{fig:KDMC_kinetic_and_fluid_steps}.
+
+\begin{figure}
+    \centering
+    \includegraphics{KDMC_kinetic_and_fluid_steps.png}
+    \caption{"The kinetic-diffusion hybridization idea presented in the time-position domain. Each timestep starts with a standard MC (kinetic) flight, shown in blue, and if a collision occurs, the timestep is completed with random walk (diffusive) behavior, shown in red." Figure and caption from \cite{mortier_kinetic-diffusion_2022}.}
+    \label{fig:KDMC_kinetic_and_fluid_steps}
+\end{figure}
+
+This idea is quite clever in the sense that the population function simulated by KDMC then converges to the population function of \ref{eq:neutrals_nonanalogtracklength} both for \(\epsilon\rightarrow0\) and for \(\Delta t\rightarrow0\). This can be understood as follows: when \(\epsilon\rightarrow0\), time steps will mainly be filled with diffusive flights, but meanwhile, when \(\epsilon\rightarrow0\), the fluid-limit \ref{eq:neutral_density_fluid_limit_advection_diffusion} becomes asymptotically accurate, such that those diffusive steps actually become an asymptotically accurate approximation of \ref{eq:neutrals_nonanalogtracklength}. On the other hand, when \(\Delta t\rightarrow0\), time steps will mainly be filled with kinetic flights, such that KDMC becomes asymptotically equivalent to \ref{eq:neutrals_nonanalogtracklength}.
+
+Mortier formalized this idea through two theorems in \cite{mortier_kinetic-diffusion_2022}. The first describes the asymptotic behavior of KDMC for \(\Delta t\rightarrow0\) and is given by
+
+\begin{quote}
+    Theorem 4.1. Given finite, spatially constant functions for \(\epsilon\), \(R_{cx}\), \(T\), and \(u\), the probability density function for particles simulated according to Algorithm 3.1 at time \(\bar{t}= t^N = N \Delta t\), for a \(N\in\mathbb{N}\), which we write as \(f^{(N)} : \mathbb{R}^2 \mapsto \mathbb{R}\), converges to the probability density function for particles simulated according to Algorithm 2.1, for the same values for \(\epsilon\), \(R_{cx}\), \(T\), and \(u\), which we write as \(f(\bar{t}) : \mathbb{R}^2 \mapsto \mathbb{R}\), as
+    \begin{equation*}
+        \mathcal{W}_1\Bigl(f(\bar{t}) - f^{(N)}\Bigr) \le 0.24959\, \bar{t} \sqrt{\frac{T R_{cx}^3 \Delta t^3}{\epsilon^8}} + \mathcal{O}(\Delta t^2), \qquad \Delta t\rightarrow0
+    \end{equation*}
+\end{quote}
+
+The second describes the asymptotic behavior of KDMC for \(\epsilon\rightarrow0\) and is given by
+
+\begin{quote}
+    Theorem 5.1. Given finite, spatially constant functions for \(R_{cx}\), \(T\), and \(u\) and finite \(\Delta t\), the probability density function for particles simulated according to Algorithm 3.1 at time \(\bar{t} = t^N = N \Delta t\), for a \(N\in\mathbb{N}\), which we write as \(f (N) : \mathbb{R}^2 \mapsto \mathbb{R}\), converges to the probability density function for particles simulated according to Algorithm 2.1, for the same values for \(R_{cx}\), \(T\), and \(u\), which we write as \(f(\bar{t}) : \mathbb{R}^2\mapsto\mathbb{R}\), as
+    \begin{equation*}
+        \mathcal{W}_1\Bigl(f(t^{(N)}) - f^{(N)}\Bigr) \le 0.58\sqrt{T}\frac{\epsilon^3}{\sqrt{R_{cx}^3\Delta t^3}}\bar{t}, \qquad \epsilon\rightarrow0
+    \end{equation*}
+\end{quote}
+
+Before closing this section, one last important point remains about KDMC. In \cite{mortier_advanced_2020}, Mortier explains how KDMC can be improved by using a correction of the drift and diffusion terms in \ref{eq:neutral_density_fluid_limit_sde}. This correction is chosen such that the first two moments of the KDMC position distribution are identical to the ones if a kinetic process had been followed. Additionally, this correction is conditioned on the initial velocity \(V\) of the next time-step, which is sampled in advance. The corrections, for constant \(R_{cx}\), \(u\), and \(T\), are given by:
+\begin{align}
+    \mathbb{E}[\Delta X|V] &= u\theta + \biggl(\frac{V}{\epsilon} - u\biggr) \frac{\epsilon^2}{R_{cx}} \biggl(1 - e^{-\frac{R_{cx}\theta}{\epsilon^2}}\biggr)\\
+    \text{Var}[\Delta X|V] &= 2T\frac{\epsilon^2}{R_{cx}^2}\biggl(2e^{-\frac{R_{cx}\theta}{\epsilon^2}} + \frac{R_{cx}\theta}{\epsilon^2} + \frac{R_{cx}\theta}{\epsilon^2}e^{-\frac{R_{cx}\theta}{\epsilon^2}} - 2\biggr)\\
+    &+ \biggl(\frac{V}{\epsilon} - u\biggr)^2\frac{\epsilon^4}{R_{cx}^2}\biggl(1 - 2\frac{R_{cx}}{\epsilon^2}\theta e^{-\frac{R_{cx}\theta}{\epsilon^2}} - e^{-2\frac{R_{cx}\theta}{\epsilon^2}}\biggr)
+\end{align}
+, where \(\theta\) is the diffusive time step.
 
 \section{Source term estimation in KDMC}
 \label{sec:2_4}
