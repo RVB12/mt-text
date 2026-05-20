@@ -3,10 +3,19 @@
 
 The work in this thesis builds upon one hybrid method in particular: the so-called kinetic diffusion algorithm, first published by B. Mortier in 2019 \cite{mortier_kinetic-diffusion_2019,mortier_advanced_2020,mortier_kinetic-diffusion_2022}. In a nutshell, this hybrid method works by cleverly combining kinetic movements with Brownian movements in order to obtain a scheme that has correct asymptotic behavior both for the Knudsen number \(\epsilon\rightarrow0\), and for a parameter that is particular to the scheme \(\Delta t\rightarrow0\). Multiple extensions have subsequently been developed: \cite{mortier_estimation_2022} provides a way to estimate source terms from the simulated particle population to the background, and \cite{mortier_multilevel_2022} gives a multilevel Monte-Carlo acceleration of the KDMC algorithm. This chapter briefly introduces the necessary background related to the KDMC algorithm, and elaborates on some of the material needed for the next chapter (comparison of fluid estimation methods in KDMC).
 
-\section{Particle Monte-Carlo simulation of the Boltzmann-BGK equation}
+\section{Pseudo-time formulation of the steady-state Boltzmann-BGK equation}
 \label{sec:2_1}
 
-\lipsum[77]
+As presented in \cite[sec. 2.1]{mortier_advanced_2020}, introducing a so-called pseudo-time, the steady-state Boltzmann-BGK equation \ref{eq:neutrals_boltzmann_bgk_steady_state} can be rewritten as 
+\begin{align}
+    \frac{\partial\varphi_n}{\partial t} + v\cdot\nabla_x \varphi_n = - R_i \varphi_n + R_{cx} \mathcal{M}\biggl(\int \varphi_n dv - \varphi_n\biggr)\\
+    \varphi_n(t=0) = S
+    \label{eq:neutrals_boltzmann_bgk_pseudo_time}
+\end{align}
+The steady-state solution is then given by
+\begin{equation}
+    f_n=\int_0^\infty \varphi_n dt
+\end{equation}
 
 \section{Advection-diffusion limit of the Boltzmann-BGK equation}
 \label{sec:2_2}
