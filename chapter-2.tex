@@ -45,7 +45,32 @@ Because of the linearity of equation \ref{eq:neutrals_boltzmann_bgk_pseudo_time}
 
 For all numerical experiments in this thesis, it can be observed in an empirical way that a good choice for the distribution of initial position of particles is to distribute them uniformly over the computational domain. This choice tends to spread the variance on the estimated quantities quite equally over the whole computational domain. \textcolor{red}{[maybe add some illustrative figures here]}.
 
-\lipsum[77]
+\section{Advection-diffusion limit of the Boltzmann-BGK equation}
+\label{sec:2_3}
+
+Following a strategy presented in \cite{othmer_diffusion_2000}, it can be shown that equation \ref{eq:neutrals_boltzmann_bgk_steady_state} has an advection-diffusion fluid limit when the mean-free path \(\epsilon\rightarrow0\), in the so-called diffusive scaling of equation \ref{eq:neutrals_boltzmann_bgk_steady_state}.
+
+The diffusive scaling corresponds to a situation where it is assumed that particles have a high individual velocity, and a very high charge-exchange rate. More precisely, \(v=\mathcal{O}(1/\epsilon)\) and \(R_{cx}=\mathcal{O}(1/\epsilon^2)\). This scaling can be captured by rewriting equation \ref{eq:neutrals_boltzmann_bgk_steady_state} as 
+\begin{equation}
+    \frac{v}{\epsilon}\cdot\nabla_x f_n = S - R_if_n + \frac{R_{cx}}{\epsilon^2} \mathcal{M}\biggl(\int f_n dv - f_n\biggr)
+    \label{eq:neutrals_boltzmann_bgk_steady_state_diffscal}
+\end{equation}
+where now, \(v=\mathcal{O}(1)\) and \(R_{cx}=\mathcal{O}(1)\) are the rescaled velocity and charge-exchange rate.
+
+When the mean-free path \(\epsilon\rightarrow0\), particles experience a very large number of charge-exchange collisions. As a consequence, the neutral distribution \(f_n\) will very quickly relax to a Maxwellian distribution. This behavior can be captured by writing \(f_n\) as the sum of a Maxwellian distribution and a small correction term:
+\begin{equation}
+    f_n = \mathcal{M} \rho_n + \epsilon g
+    \label{eq:neutral_distribution_maxwellian_plus_correction}
+\end{equation}
+where \(n_n = \int f_n dv\), and \(g=\mathcal{O}(1)\).
+
+Substituting equation \ref{eq:neutral_distribution_maxwellian_plus_correction} in \ref{eq:neutrals_boltzmann_bgk_steady_state_diffscal}, taking the first moment \(\int v\,.\,dv\) of the resulting equation, and neglecting non-dominant terms as \(\epsilon\rightarrow0\), one obtains the steady-state advection-diffusion equation
+\begin{equation}
+    \nabla_x\cdot(u\rho) = \nabla_x\cdot\biggl(\frac{1}{R_{cx}} \nabla_x(T\rho)\biggr)
+    \label{eq:neutral_density_advection_diffusion}
+\end{equation}
+
+For more details on the derivation of equation \ref{eq:neutral_density_advection_diffusion}, we refer to \cite{othmer_diffusion_2000,mortier_advanced_2020,mortier_kinetic-diffusion_2022}.
 
 \section{The kinetic-diffusion algorithm}
 \label{sec:2_3}
