@@ -157,7 +157,7 @@ The Braginskii equations are a generalisation of the Navier-Stokes equations: in
 
 One distribution is of particular importance for the kinetic theory of gases: the drifting Maxwellian velocity distribution. It describes the velocity distribution of a gas that has reached thermodynamic equilibrium. In three dimensions, the distribution is given by
 \begin{equation}
-    \mathcal{M}(v;x) = \Bigl(\frac{1}{2\pi T}\Bigr)^{\frac{3}{2}}e^{\frac{-m\|v - V\|^2}{2T}}
+    \mathcal{M}(v;x) = \Bigl(\frac{m}{2\pi T}\Bigr)^{\frac{3}{2}}e^{\frac{-m\|v - V\|^2}{2T}}
 \end{equation}
 This equation was first described by Maxwell in 1859 \cite{maxwell_v_1860}, even if nowadays the given proof is generally considered to be incorrect. A more complete proof was given later by Boltzmann and Lorentz. The latter proof relies on the assumption of molecular chaos, which is nowadays seen as unjustified too. However, the derivation still gives many useful insights and mathematical relations. For an introduction to the subject, see for example \cite{jeans_introduction_2009}.
 
@@ -170,9 +170,9 @@ A common pattern in the development of plasma edge fusion codes is to use a Brag
 
 The two populations interact via the collision terms \(C_i\) again. To obtain the source terms from the kinetic population to the fluid population, one can use the estimated distribution \(f_i\) and compute its moments. Specifically, source terms from a kinetic population \(j\) to a fluid population \(i\) are given by:
 \begin{align}
-    S_{n,i,j} &= \int C_{i,j} dv & \text{(particle source)}\\
-    S_{p,i,j} &= \int m_i v C_{i,j} dv & \text{(momentum source)}\\
-    S_{E,i,j} &= \int \frac{1}{2} m_i \|v\|^2 C_{i,j} dv & \text{(energy source)}
+    S_{n,i,j} &= \int C_{i,j} dv & \text{(particle source)}\label{eq:source_kinetic_to_fluid_particles}\\
+    S_{p,i,j} &= \int m_i v C_{i,j} dv & \text{(momentum source)}\label{eq:source_kinetic_to_fluid_momentum}\\
+    S_{E,i,j} &= \int \frac{1}{2} m_i \|v\|^2 C_{i,j} dv & \text{(energy source)}\label{eq:source_kinetic_to_fluid_energy}
 \end{align}
 
 Obtaining source terms from a fluid population to a kinetic population is more difficult, because when using a fluid model, the details of the underlying distribution \(f_i\) are lost. A typical approach is to assume that particles entering the kinetic population follow a Maxwellian distribution. Since a Maxwellian distribution is defined by its intensity \(n(x)\), its mean velocity \(V(x)\), and its temperature \(T(x)\), this means that any reduced order model should at least solve these three moments in order to be coupled with a kinetic simulation.
@@ -231,9 +231,16 @@ Three interactions between the deuterium neutrals and the plasma background are 
 
 Charge-exchange collisions are modelled via a Bhatnagar-Gross-Krook collision operator (BGK operator) \cite{bhatnagar_model_1954}. This collision operator reads 
 \begin{equation}
-    R_{cx} \mathcal{M}\biggl(\int f_n dv - f_n\biggr)
+    R_{cx} \biggl(\mathcal{M}\int f_n dv - f_n\biggr)
 \end{equation}
-, where \(R_{cx}\) is the charge-exchange collision rate, \(\mathcal{M}\) is a Maxwellian distribution that depends on the plasma background, and \(f_n\) is the distribution of neutrals in velocity-space phase space. The BGK operator provides a simplification for more general collision operators, but that makes it more tractable. The BGK operator is a "relaxation" operator. It assumes that the general effect of collisions between the neutrals and the plasma background is to bring the neutral density back to an equilibrium distribution, and that the rate at which this happens is given by the collision frequency \(R_{cx}\).
+, where:
+\begin{itemize}
+    \item \(f_n\) is the distribution of neutrals in velocity-space phase space.
+    \item \(R_{cx}\) is the charge-exchange collision rate.
+    \item \(\mathcal{M} = \Bigl(\frac{m_p}{2\pi T_p}\Bigr)^{\frac{3}{2}}e^{\frac{-m_p\|v - u_p\|^2}{2T_p}}\) is the Maxwellian distribution describing the plasma in thermal equilibrium. \(u_p\) is the mean plasma velocity and \(T_p\) is the plasma temperature.
+\end{itemize}
+
+The BGK operator provides a simplification for more general collision operators, but that makes it more tractable. It is a so-called "relaxation" operator, in the sense that it assumes that the general effect of collisions between the neutrals and the plasma background is to bring the neutral distribution back to an equilibrium distribution, and that the rate at which this happens is given by the collision frequency \(R_{cx}\).
 
 Radiative recombination is modelled as a source \(S\) independent of the neutral distribution. Electron impact ionization is modeled as a sink proportional to the neutral distribution: \(R_i f_n\).
 
@@ -243,9 +250,25 @@ Furthermore, since the deuterium neutrals carry no charge, and since gravity is 
 
 As consequence, the kinetic equation describing the neutrals is given by
 \begin{equation}
-    v\cdot\nabla_x f_n = S - R_if_n + R_{cx} \mathcal{M}\biggl(\int f_n dv - f_n\biggr)
+    v\cdot\nabla_x f_n = S - R_i f_n + R_{cx} \biggl(\mathcal{M}\int f_n dv - f_n\biggr)
     \label{eq:neutrals_boltzmann_bgk_steady_state}
 \end{equation}
+
+Under these conditions, the sources from the neutral deuterium population to the plasma background, that is, equations \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}, become:
+\begin{align}
+    S_n &= R_i \int f_n dv\\
+    S_p &= R_i m_n \int v f_n dv - R_{cx} m_n u_p \int f_n dv + R_{cx} m_n \int v f_n dv\\
+    S_E &= \frac{1}{2} R_i m_n \int \|v\|^2 f_n dv - \frac{1}{2} R_{cx} m_n \biggl(\frac{3T_p}{m_p} + \|u_p\|^2\biggr) \int f_n dv\\
+    &+ \frac{1}{2} R_{cx} m_n \int \|v\|^2 f_n dv\nonumber
+\end{align}
+
+% Hence, we see that there are actually three quantities of interest when solving equation \ref{eq:neutrals_boltzmann_bgk_steady_state}: the zeroth, first, and second moments \(\int f_n dv\), \(\int v f_n dv\) and \(\int \|v\|^2 f_n dv\).
+Hence, we see that there are actually three quantities of interest when solving equation \ref{eq:neutrals_boltzmann_bgk_steady_state}: the zeroth, first, and second moments of the neutral distribution:
+\begin{align}
+    &\int f_n dv\\
+    &\int v f_n dv\\
+    &\int \|v\|^2 f_n dv
+\end{align}
 
 \subsection{Thesis outline}
 \label{sec:1_3_2}
