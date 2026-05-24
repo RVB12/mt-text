@@ -49,8 +49,53 @@ Because of the linearity of equation \ref{eq:neutrals_boltzmann_bgk_pseudo_time}
 
 For all numerical experiments in this thesis, it can be observed in an empirical way that a good choice for the distribution of initial position of particles is to distribute them uniformly over the computational domain. This choice tends to spread the variance on the estimated quantities quite equally over the whole computational domain. \textcolor{red}{[maybe add some illustrative figures here]}.
 
-\section{Advection-diffusion limit of the Boltzmann-BGK equation}
+\section{Estimation methods and the track-length estimation method}
 \label{sec:2_3}
+
+In section \ref{sec:1_3_1}, it was explained that the quantities of interest in a simulation of deuterium neutrals are the sources \ref{eq:neutrals_source_kinetic_to_fluid_particles}, \ref{eq:neutrals_source_kinetic_to_fluid_momentum}, \ref{eq:neutrals_source_kinetic_to_fluid_energy}, which can be obtained via the moments \ref{eq:neutrals_zeroth_moment}, \ref{eq:neutrals_first_moment}, \ref{eq:neutrals_second_moment}. Again, those moments can them too be estimated with various methods. \cite{mortier_advanced_2020} presents four of them: an analog estimator, a collision estimator, a next-event estimator, and a track-length estimator. The analog estimator is the simplest of them all, and simply scores the quantities \(1\), \(v\), \(\|v\|^2\) at each collision with the plasma (being it charge-exchange or ionization). The collision, next-event, and track-length estimators are alternatives that try to reduce the variance on the estimated QoIs. The collision estimator does this by scoring the expected contribution at each collision. In the next-event estimator, as its name implies, one scores the contribution of the next collision. The track-length estimator computes quantities of interest by using the time spent in a certain cell as a proxy for the number of particles in this cell. In this thesis, a track-length estimation method is used; this scheme is explained briefly in the next paragraphs. For more detail about the other estimators, we refer to \cite{mortier_advanced_2020} or \cite{lux_monte_1991}.
+
+\subsection{Track-length estimation method}
+\label{sec:2_3_1}
+
+A simple track-length estimator for the zeroth moment in a spatial domain \(\Gamma\) is given by
+\begin{equation}
+    \int_\Gamma \int f_n dv dx \approx \sum w\tau
+    \label{eq:track_length_estimator_m0_simple}
+\end{equation}That is, we sum the quantity \(w\tau\) each time a particle passes through \(\Gamma\). In this equation, \(V(\Gamma)\) is the volume of \(\Gamma\), \(w\) is the weight of a particle when it passes through the domain \(\Gamma\), and \(\tau\) is the time spent by a particle in the domain.
+
+Intuitively, \ref{eq:track_length_estimator_m0_simple} makes sense: the zeroth moment is actually the particle density, and if a particle spends a longer time in \(\Gamma\), then its contribution to the particle density should be larger, and vice-versa. Additionally, the contribution of a particle should be proportional to its weight \(w\) when it flies through \(\Gamma\), since this represents the number of "real" particles underlying a simulated particle.
+
+A more accurate track-length estimator, which is exact for a constant plasma background in \(\Gamma\), is given by 
+\begin{equation}
+    \int_\Gamma \int f_n dv dx \approx \sum w \frac{(1 - e^{-R_i\tau})}{R_i}
+    \label{eq:track_length_estimator_m0_more_accurate}
+\end{equation}
+, where \(R_i\) is the ionisation rate in \(\Gamma\).
+
+We can note that
+\begin{equation}
+    \frac{(1 - e^{-R_i\tau})}{R_i} \sim \tau\qquad\text{as}\ \tau\rightarrow0
+\end{equation},
+such that the estimator \ref{eq:track_length_estimator_m0_simple} could be expected to converge to \ref{eq:track_length_estimator_m0_more_accurate} as \(V(\Gamma)\rightarrow0\) and \(N\rightarrow\infty\) with \(N\) the number of simulated particles.
+
+Track-length estimators can be obtained for the first and second moments by starting from \ref{eq:track_length_estimator_m0_simple} or \ref{eq:track_length_estimator_m0_more_accurate} and multiplying the summand by \(v\) and \(\|v\|^2\) respectively. This gives
+\begin{equation}
+    \int_\Gamma \int v f_n dv dx \approx \sum vw\tau \approx \sum vw\frac{(1 - e^{-R_i\tau})}{R_i}
+    \label{eq:track_length_estimator_m1}
+\end{equation}
+and
+\begin{equation}
+    \int_\Gamma \int \|v\|^2 f_n dv dx \approx \sum \|v\|^2w\tau \approx \sum \|v\|^2w\frac{(1 - e^{-R_i\tau})}{R_i}
+    \label{eq:track_length_estimator_m2}
+\end{equation}
+
+\subsection{Purely kinetic simulations}
+\label{sec:2_3_2}
+
+At this point, we have already presented all of the necessary theory to compute purely kinetic simulations. Equations \ref{eq:neutrals_nonanalogtracklength} allow to sample particle paths according to \ref{eq:neutrals_boltzmann_bgk_pseudo_time}, and equations \ref{eq:track_length_estimator_m0_simple}, \ref{eq:track_length_estimator_m0_more_accurate}, \ref{eq:track_length_estimator_m1}, \ref{eq:track_length_estimator_m2} provide estimators for the sources to the plasma given those sampled paths.
+
+\section{Advection-diffusion limit of the Boltzmann-BGK equation}
+\label{sec:2_4}
 
 Following a strategy presented in \cite{othmer_diffusion_2000}, it can be shown that equation \ref{eq:neutrals_boltzmann_bgk_steady_state} has an advection-diffusion fluid limit when the mean-free path \(\epsilon\rightarrow0\), in the so-called diffusive scaling of equation \ref{eq:neutrals_boltzmann_bgk_steady_state}.
 
@@ -77,7 +122,7 @@ Substituting equation \ref{eq:neutral_distribution_maxwellian_plus_correction} i
 For more details on the derivation of equation \ref{eq:neutral_density_fluid_limit_advection_diffusion}, we refer to \cite{othmer_diffusion_2000,mortier_advanced_2020,mortier_kinetic-diffusion_2022}.
 
 \section{The kinetic-diffusion algorithm}
-\label{sec:2_4}
+\label{sec:2_5}
 
 Sections \ref{sec:2_1} and \ref{sec:2_2} showed how equation \ref{eq:neutrals_boltzmann_bgk_steady_state} can be simulated in an unbiased way with a particle Monte-Carlo method. However, when \(\epsilon\rightarrow0\), the number of collisions becomes high, and as a consequence, such simulations become expensive. On the other hand, section \ref{sec:2_3} showed how an advection-diffusion limit of \ref{eq:neutrals_boltzmann_bgk_steady_state} can be derived. 
 
@@ -131,67 +176,26 @@ Before closing this section, one last important point remains about KDMC. In \ci
 , where \(\theta\) is the diffusive time step.
 
 \section{Source term estimation in KDMC}
-\label{sec:2_5}
+\label{sec:2_6}
 
 The previous sections introduced the KDMC algorithm; and showed that KDMC is a hybrid scheme that is well behaved, in the sense that it is asymptotically convergent both for \(\Delta t\rightarrow0\) and for \(\epsilon\rightarrow0\), at least for a constant background. The next step is to devise estimation methods for the sources \(S_n\), \(S_p\) and \(S_E\) to the plasma background.
 
-\subsection{Estimation methods and the track-length estimation method}
-\label{sec:2_5_1}
-
-In section \ref{sec:1_3_1}, it was explained that the quantities of interest in a simulation of deuterium neutrals are the sources \ref{eq:neutrals_source_kinetic_to_fluid_particles}, \ref{eq:neutrals_source_kinetic_to_fluid_momentum}, \ref{eq:neutrals_source_kinetic_to_fluid_energy}, which can be obtained via the moments \ref{eq:neutrals_zeroth_moment}, \ref{eq:neutrals_first_moment}, \ref{eq:neutrals_second_moment}. Again, those moments can them too be estimated with various methods. \cite{mortier_advanced_2020} presents four of them: an analog estimator, a collision estimator, a next-event estimator, and a track-length estimator. The analog estimator is the simplest of them all, and simply scores the quantities \(1\), \(v\), \(\|v\|^2\) at each collision with the plasma (being it charge-exchange or ionization). The collision, next-event, and track-length estimators are alternatives that try to reduce the variance on the estimated QoIs. The collision estimator does this by scoring the expected contribution at each collision. In the next-event estimator, as its name implies, one scores the contribution of the next collision. The track-length estimator computes quantities of interest by using the time spent in a certain cell as a proxy for the number of particles in this cell. In this thesis, a track-length estimation method is used; this scheme is explained briefly in the next paragraphs. For more detail about the other estimators, we refer to \cite{mortier_advanced_2020} or \cite{lux_monte_1991}.
-
-\subsubsection{Track-length estimation method}
-\label{sec:2_5_1_1}
-
-A simple track-length estimator for the zeroth moment in a spatial domain \(\Gamma\) is given by
-\begin{equation}
-    \int_\Gamma \int f_n dv dx \approx \sum w\tau
-    \label{eq:track_length_estimator_m0_simple}
-\end{equation}That is, we sum the quantity \(w\tau\) each time a particle passes through \(\Gamma\). In this equation, \(V(\Gamma)\) is the volume of \(\Gamma\), \(w\) is the weight of a particle when it passes through the domain \(\Gamma\), and \(\tau\) is the time spent by a particle in the domain.
-
-Intuitively, \ref{eq:track_length_estimator_m0_simple} makes sense: the zeroth moment is actually the particle density, and if a particle spends a longer time in \(\Gamma\), then its contribution to the particle density should be larger, and vice-versa. Additionally, the contribution of a particle should be proportional to its weight \(w\) when it flies through \(\Gamma\), since this represents the number of "real" particles underlying a simulated particle.
-
-A more accurate track-length estimator, which is exact for a constant plasma background in \(\Gamma\), is given by 
-\begin{equation}
-    \int_\Gamma \int f_n dv dx \approx \sum w \frac{(1 - e^{-R_i\tau})}{R_i}
-    \label{eq:track_length_estimator_m0_more_accurate}
-\end{equation}
-, where \(R_i\) is the ionisation rate in \(\Gamma\).
-
-We can note that
-\begin{equation}
-    \frac{(1 - e^{-R_i\tau})}{R_i} \sim \tau\qquad\text{as}\ \tau\rightarrow0
-\end{equation},
-such that the estimator \ref{eq:track_length_estimator_m0_simple} could be expected to converge to \ref{eq:track_length_estimator_m0_more_accurate} as \(V(\Gamma)\rightarrow0\) and \(N\rightarrow\infty\) with \(N\) the number of simulated particles.
-
-Track-length estimators can be obtained for the first and second moments by starting from \ref{eq:track_length_estimator_m0_simple} or \ref{eq:track_length_estimator_m0_more_accurate} and multiplying the summand by \(v\) and \(\|v\|^2\) respectively. This gives
-\begin{equation}
-    \int_\Gamma \int v f_n dv dx \approx \sum vw\tau \approx \sum vw\frac{(1 - e^{-R_i\tau})}{R_i}
-    \label{eq:track_length_estimator_m1}
-\end{equation}
-and
-\begin{equation}
-    \int_\Gamma \int \|v\|^2 f_n dv dx \approx \sum \|v\|^2w\tau \approx \sum \|v\|^2w\frac{(1 - e^{-R_i\tau})}{R_i}
-    \label{eq:track_length_estimator_m2}
-\end{equation}
-
-
 \subsection{Source term estimation in the kinetic part}
-\label{sec:2_5_2}
+\label{sec:2_6_2}
 
 \subsection{Source term estimation in the fluid part}
-\label{sec:2_5_3}
+\label{sec:2_6_3}
 
 \subsubsection{Averaged time horizon fluid estimation}
-\label{sec:2_5_3_1}
+\label{sec:2_6_3_1}
 
 \subsubsection{Infinite time horizon fluid estimation}
-\label{sec:2_5_3_2}
+\label{sec:2_6_3_2}
 
 \subsubsection{Infinite time horizon fluid estimation, via the kinetic moments}
-\label{sec:2_5_3_3}
+\label{sec:2_6_3_3}
 
 \section{Conclusion}
-\label{sec:2_5}
+\label{sec:2_7}
 
 \lipsum[66]
