@@ -198,12 +198,12 @@ In \cite{mortier_estimation_2022}, an alternative estimation method for the flui
 
 Because of linearity, the estimation for the total sources can then be obtained by summing the fluid and the kinetic source estimations.
 
-The next section explains this idea in more detail, as it was originally proposed in \cite{mortier_estimation_2022}. The two section thereafter introduce two novel variations on this idea. These three fluid estimation methods, which we will call "averaged time horizon fluid estimation", "infinite time horizon fluid estimation", and "infinite time fluid estimation with kinetic moments", will be numerically compared in the next chapter. The aim will be to devise which estimation method results in the lowest variance on the source terms to the plasma.
+The next section explains this idea in more detail, as it was originally proposed in \cite{mortier_estimation_2022}. The two section thereafter introduce two novel variations on this idea. These three fluid estimation methods, which we will call "averaged time horizon fluid estimation" (FA), "infinite time horizon fluid estimation" (FI), and "infinite time fluid estimation with kinetic moments" (FIK), will be numerically compared in the next chapter. The aim will be to devise which estimation method results in the lowest variance on the source terms to the plasma.
 
 \subsection{Averaged time horizon fluid estimation}
 \label{sec:2_6_1}
 
-The original fluid estimation method of \cite{mortier_advanced_2020} starts by considering each initial position \(X_k'\) of a fluid step as a contribution at time \(T_k'\) to a fluid source \(S_f\). By integrating the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} over a time step \(\Delta t\) with \(S_f\) as fluid source, one can then obtain the contributions to \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}. However, in order to simplify the estimation method, the initial position \(X_k'\) can be added to the fluid source \(S_f\) at time \(t=0\) instead of \(t=T_k'\), and one can integrate the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} over a time step \(\theta_k\). Lastly, in order to take all particles and all time steps into account, the contributions at positions \(X_k'\) are added over all particles and over all time steps at time \(t=0\) to \(S_f\), and the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion_pseudo_time} is simulated over an average fluid time step \(\Theta = \bar{\theta}_k\). That is, we solve:
+The original fluid estimation method of \cite{mortier_advanced_2020} (FA) starts by considering each initial position \(X_k'\) of a fluid step as a contribution at time \(T_k'\) to a fluid source \(S_f\). By integrating the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} over a time step \(\Delta t\) with \(S_f\) as fluid source, one can then obtain the contributions to \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}. However, in order to simplify the estimation method, the initial position \(X_k'\) can be added to the fluid source \(S_f\) at time \(t=0\) instead of \(t=T_k'\), and one can integrate the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} over a time step \(\theta_k\). Lastly, in order to take all particles and all time steps into account, the contributions at positions \(X_k'\) are added over all particles and over all time steps at time \(t=0\) to \(S_f\), and the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion_pseudo_time} is simulated over an average fluid time step \(\Theta = \bar{\theta}_k\). That is, we solve:
 \begin{align}
     \partial_t r + \nabla_x(u_p r) = \nabla_x\cdot\biggl(\frac{1}{R_{cx}}\nabla_x(Tr)\biggr) - R_i r\\
     r(t=0) = S_f,\nonumber
@@ -220,7 +220,7 @@ The original fluid estimation method of \cite{mortier_advanced_2020} starts by c
 
 The averaged time horizon fluid estimator has this disadvantage that it depends on the average fluid time step \(\Theta\). Because \(\Theta\) is itself a random variable, a question is wether this uncertainty contributes to the variance of the estimated sources. We will try to provide an answer to this question in the next chapter.
 
-The infinite time horizon fluid estimation method removes this dependency on \(\Theta\). It starts from the observation that equation \ref{eq:KDMC_fluid_averaged_horizon_pseudotime_to_steadystate} can be rewritten as
+The infinite time horizon fluid estimation method (FI) removes this dependency on \(\Theta\). It starts from the observation that equation \ref{eq:KDMC_fluid_averaged_horizon_pseudotime_to_steadystate} can be rewritten as
 \begin{equation}
     \rho = \int_0^\infty r dt - \int_\Theta^\infty r dt = \rho_1 - \rho_2
 \end{equation}
@@ -261,6 +261,41 @@ Equation \ref{eq:infinite_horizon_fluidest_advection_diffusion_pseudotime_3} is 
 
 \subsection{Infinite time horizon fluid estimation, via the kinetic moments}
 \label{sec:2_6_3}
+
+The infinite time horizon fluid estimator with kinetic moments (FIK) is based on equation \ref{eq:infinite_horizon_fluidest_advection_diffusion_pseudotime_3} too, but estimates \(S_{f} = S_{f,begin} - S_{f,end}\) in a different way than the FI estimator.
+
+The first observation one can make is that in a simulation of \ref{eq:neutrals_boltzmann_bgk_pseudo_time}, the total source strength equals the total ionisation:
+\begin{equation}
+    \int S dv dx = R_i\int_0^\infty\int \varphi_n dv dx
+\end{equation}
+Physically, this is intuitive: when simulating \ref{eq:neutrals_boltzmann_bgk_pseudo_time}, we start with an initial number of particles \(\int S dv dx\), and this number of particles decreases, only through ionisation, until it reaches zero. That is, the source \(S\) is gradually consumed through ionisation during the physical process underlying \ref{eq:neutrals_boltzmann_bgk_pseudo_time}.
+
+In KDMC, a part of \(S\), which we call \(S_k\), is consumed during kinetic steps; and a part of \(S\), which we call \(S_f\), is consumed during fluid steps. Since together, the kinetic and fluid steps consume the totality of \(S\), we must have \(S = S_k+S_f\).
+
+So, the kinetic steps of KDMC correspond to the solution of
+\begin{align}
+    \label{eq:FIK_1}
+    \partial_t \varphi + v\cdot\nabla_x\varphi = -R_i\varphi + R_{cx}\biggl(\mathcal{M}\int\varphi dv - \varphi\biggr)\\
+    \varphi(t=0) = S_k\nonumber
+\end{align}
+; the fluid steps of KDMC correspond to the solution of
+\begin{align}
+    \label{eq:FIK_2}
+    \partial_t r + \nabla_x\cdot(ur) = \nabla_x\cdot\biggl(\frac{1}{R_{cx}}\nabla_x(Tr)\biggr) - R_i r\\
+    r(t=0) = \int S_f dv\nonumber
+\end{align}
+; and we must have \(S_k + S_f = S\).
+
+During a simulation of KDMC, \(\int S_k dv\) can actually be estimated from the kinetic steps themselves. By taking the integral \(\int_0^\infty\int .\, dv dt\) of equation \ref{eq:FIK_1}, one obtains
+\begin{equation}
+    \int S_k dv = \nabla_x \cdot \int v f dv + R_i \int f dv
+    \label{eq:FIK_3}
+\end{equation}
+In section \ref{sec:2_3_1}, it was explained how the moments \(\int v f dv\) and \(\int f dv\) can be obtained from the kinetic steps with a track-length estimator. So \(\int S_k dv\) can readily be obtained from the kinetic steps.
+
+From there on, computing \(\int S_f dv\) is straightforward: simply compute \(\int S_f dv = \int S dv - \int S_k dv\).
+
+To summarise, the FIK estimator works as follows: compute \(\int S_k dv\) by means of the estimated moments \(\int v f dv\) and \(\int f dv\) in the kinetic steps and by means of equation \ref{eq:FIK_3}. Then, form the fluid source term \(\int S_f dv = \int S dv - \int S_k dv\). Finally, solve equation \ref{eq:FIK_3}, and solve the steady-state equation \ref{eq:neutral_density_fluid_limit_advection_diffusion} with this source for \(\rho\).
 
 \section{Conclusion}
 \label{sec:2_7}
