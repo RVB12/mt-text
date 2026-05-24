@@ -180,20 +180,28 @@ Before closing this section, one last important point remains about KDMC. In \ci
 
 The previous sections introduced the KDMC algorithm; and showed that KDMC is a hybrid scheme that is well behaved, in the sense that it is asymptotically convergent both for \(\Delta t\rightarrow0\) and for \(\epsilon\rightarrow0\), at least for a constant background. The next step is to devise estimation methods for the sources \(S_n\), \(S_p\) and \(S_E\) to the plasma background.
 
-\subsection{Source term estimation in the kinetic part}
+Estimating the sources from neutrals to plasma in the kinetic steps of KDMC is straightforward: simply use the track-length estimators \ref{eq:track_length_estimator_m0_simple}, \ref{eq:track_length_estimator_m0_more_accurate}, \ref{eq:track_length_estimator_m1}, \ref{eq:track_length_estimator_m2}.
+
+However, for the fluid steps of KDMC, estimating the sources is less trivial, since the fluid steps of KDMC do not give access to the usual kinetic particle path. Furthermore, it has been found out that the usual track-length estimator does not apply for fluid steps \cite{reiser_possibility_2019} \textcolor{red}{[check this]}. In \cite{mortier_advanced_2020}, an attempt was made to develop novel estimators where only asymptotic unbiasedness is required. These estimators have as advantage that they are completely based on particle paths, such that they do not depend on a fluid solver and a discretisation. However, they have disadvantages: \textcolor{red}{[write about disadvantages here]}.
+
+In \cite{mortier_estimation_2022}, an alternative estimation method for the fluid steps was proposed. The main idea of this method goes as follows: collect the particle positions at the start of each diffusive fluid step, and gather these positions in an initial fluid density. The fluid contributions are then obtained by solving the initial value problem defined by the fluid model and the initial density, over a well chosen time horizon.
+
+The next section explains this idea in more detail, as it was originally proposed in \cite{mortier_estimation_2022}. The two section thereafter introduce two novel variations on this idea. These three fluid estimation methods, which we will call "averaged time horizon fluid estimation", "infinite time horizon fluid estimation", and "infinite time fluid estimation with kinetic moments", will be numerically compared in the next chapter. The aim will be to devise which estimation method results in the lowest variance on the source terms to the plasma.
+
+\subsection{Averaged time horizon fluid estimation}
+\label{sec:2_6_1}
+
+The original fluid estimation method of \cite{mortier_advanced_2020} starts by considering each initial position \(X_k'\) of a fluid step as a contribution at time \(T_k'\) to a fluid source \(S_f\). By integrating the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} over a time step \(\Delta t\) with \(S_f\) as fluid source, one can then obtain the contributions to \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}. However, in order to simplify the estimation method, the initial position \(X_k'\) can be added to the fluid source \(S_f\) at time \(t=0\) instead of \(t=T_k'\), and one can integrate the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} over a time step \(\theta_k\). Lastly, in order to take all particles and all time steps into account, the contributions at positions \(X_k'\) are added over all particles and over all time steps at time \(t=0\) to \(S_f\), and the fluid model \ref{eq:neutral_density_fluid_limit_advection_diffusion} is simulated over an average fluid time step \(\Theta_k = \bar{\theta_k}\). That is, we solve:
+\begin{equation}
+    \partial_t \rho + \nabla_x(u_p\rho) = \nabla_x\cdot\biggl(\frac{1}{R_{cx}}\nabla_x(T\rho)\biggr), \qquad \rho_0 = S_f,\ \bar{t}=\Theta
+\end{equation}
+with \(\bar{t}\) the end time of the simulation.
+
+\subsection{Infinite time horizon fluid estimation}
 \label{sec:2_6_2}
 
-\subsection{Source term estimation in the fluid part}
+\subsection{Infinite time horizon fluid estimation, via the kinetic moments}
 \label{sec:2_6_3}
-
-\subsubsection{Averaged time horizon fluid estimation}
-\label{sec:2_6_3_1}
-
-\subsubsection{Infinite time horizon fluid estimation}
-\label{sec:2_6_3_2}
-
-\subsubsection{Infinite time horizon fluid estimation, via the kinetic moments}
-\label{sec:2_6_3_3}
 
 \section{Conclusion}
 \label{sec:2_7}
