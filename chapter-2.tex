@@ -122,6 +122,7 @@ Substituting equation \ref{eq:neutral_distribution_maxwellian_plus_correction} i
 For more details on the derivation of equation \ref{eq:neutral_density_fluid_limit_advection_diffusion}, we refer to \cite{othmer_diffusion_2000,mortier_advanced_2020,mortier_kinetic-diffusion_2022}.
 
 \subsection{Pseudo-time formulation}
+\label{sec:2_4_1}
 
 In a similar way to section \ref{sec:2_1}, equation \ref{eq:neutral_density_fluid_limit_advection_diffusion} has the following pseudo-time formulation:
 \begin{align}
@@ -130,6 +131,34 @@ In a similar way to section \ref{sec:2_1}, equation \ref{eq:neutral_density_flui
     r(t=0) = S\nonumber
 \end{align}
 ; where the steady-state solution is then given by \(\rho = \int_0^\infty r dt\).
+
+\subsection{Approximate moments in the advection-diffusion limit}
+\label{sec:2_4_2}
+
+Equation \ref{eq:neutral_density_fluid_limit_advection_diffusion} provides an approximate solution for \(\rho = \int f dv\). However, with this solution, the details of \(f\) are lost, and as a consequence, so are the moments \(\int v f dv\) and \(\int \|v\|^2 f dv\).
+
+In \cite{maes_hilbert_2023}, a derivation is given that allows to obtain an approximate expression for \(f\), and hence for the moments, given a solution to an advection-diffusion equation similar to equation \ref{eq:neutral_density_fluid_limit_advection_diffusion}, and in the diffusive limit of equation \ref{eq:neutrals_boltzmann_bgk_steady_state}.
+
+In particular, the following approximation for the velocity phase-space distribution function is given:
+\begin{equation}
+    f \approx \rho\mathcal{M} - \frac{1}{R_{cx}}\nabla_x\cdot\Bigl((v-u)\rho\mathcal{M}\Bigr)
+    \label{eq:phase_space_distribution_hilb_exp_approx}
+\end{equation}
+. In a similar way to equation \ref{eq:neutral_distribution_maxwellian_plus_correction}, the first term in \ref{eq:phase_space_distribution_hilb_exp_approx} corresponds to an equilibrium Maxwellian distribution; and the second term corresponds to a correction, which is small since \(R_{cx} = \mathcal{O}(1/\epsilon^2)\).
+
+From this, the approximations for the moments are given by:
+\begin{equation}
+    \int v f dv \approx \rho u - \frac{1}{R_{cx}}\nabla_x\cdot\biggl(\frac{T}{m}\rho\biggr)
+    \label{eq:advection_diffusion_m1}
+\end{equation}
+and
+\begin{equation}
+    \int \|v\|^2 f dv \approx \biggl(\frac{T}{m} + u^2\biggr)\rho - \frac{2}{R_{cx}}\nabla_x\cdot\biggl(u\frac{T}{m}\rho\biggr)
+    \label{eq:advection_diffusion_m2}
+\end{equation}
+.
+
+\ref{eq:advection_diffusion_m1} and \ref{eq:advection_diffusion_m2} are the expressions that will be used in this thesis for the moments \(\int v f dv\) and \(\int \|v\|^2 f dv\) when solving equation \ref{eq:neutral_density_fluid_limit_advection_diffusion}.
 
 \section{The kinetic-diffusion algorithm}
 \label{sec:2_5}
