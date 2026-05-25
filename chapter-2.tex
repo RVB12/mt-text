@@ -244,6 +244,8 @@ The original fluid estimation method of \cite{mortier_advanced_2020} (FA) starts
     \label{eq:KDMC_fluid_averaged_horizon_pseudotime_to_steadystate}
 \end{equation}
 
+In order to obtain the sources \(S_n\), \(S_p\), \(S_E\), we then first compute the moments \(\int v f dv\) and \(\int \|v\|^2 f dv\) using expressions \ref{eq:advection_diffusion_m1} and \ref{eq:advection_diffusion_m2}. The sources are then given by \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}.
+
 \subsection{Infinite time horizon fluid estimation}
 \label{sec:2_6_2}
 
@@ -288,6 +290,8 @@ Finally, because of the linearity of equation \ref{eq:neutral_density_fluid_limi
 
 Equation \ref{eq:infinite_horizon_fluidest_advection_diffusion_pseudotime_3} is the basis for the "infinite time horizon" fluid estimation method. In a practical implementation of KDMC, it would work as follows: collect the positions of all particles at the start of each fluid step in the source \(S_{f,begin}\). Collect the end positions of all particles at the end of each fluid step in the source \(S_{f,end}\). Finally, form the source \(S_{f} = S_{f,begin} - S_{f,end}\), and solve the steady-state equation \ref{eq:neutral_density_fluid_limit_advection_diffusion} with this source for \(\rho\).
 
+Finally, in order to obtain the sources \(S_n\), \(S_p\), \(S_E\), use again expressions \ref{eq:advection_diffusion_m1} and \ref{eq:advection_diffusion_m2} and compute the sources using \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}.
+
 \subsection{Infinite time horizon fluid estimation, via the kinetic moments}
 \label{sec:2_6_3}
 
@@ -325,6 +329,8 @@ In section \ref{sec:2_3_1}, it was explained how the moments \(\int v f dv\) and
 From there on, computing \(\int S_f dv\) is straightforward: simply compute \(\int S_f dv = \int S dv - \int S_k dv\).
 
 To summarise, the FIK estimator works as follows: compute \(\int S_k dv\) by means of the estimated moments \(\int v f dv\) and \(\int f dv\) in the kinetic steps and by means of equation \ref{eq:FIK_3}. Then, form the fluid source term \(\int S_f dv = \int S dv - \int S_k dv\). Finally, solve equation \ref{eq:FIK_3}, and solve the steady-state equation \ref{eq:neutral_density_fluid_limit_advection_diffusion} with this source for \(\rho\).
+
+In exactly the same way as for the FA and FI estimators, the sources \(S_n\), \(S_p\), \(S_E\) are then obtained using expressions \ref{eq:advection_diffusion_m1}, \ref{eq:advection_diffusion_m2}, and \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}.
 
 \section{Conclusion}
 \label{sec:2_7}
