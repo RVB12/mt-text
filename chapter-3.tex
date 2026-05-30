@@ -1,0 +1,343 @@
+\chapter{Analysis of fluid estimation methods in KDMC}
+\label{cha:3}
+
+In this chapter, the three fluid estimation methods discussed in the last chapter are compared by means of two case studies. The first case study is a very simple one, consisting of a completely constant plasma background. The second case study is a more realistic one. The comparison is based on the investigation of six quantities of interest: the neutral mass density, the neutral bulk velocity, the neutral temperature, the mass source to the plasma, the momentum source to the plasma, and the energy source to the plasma. First, the quantities of interest themselves are plotted to verify that the KD estimation method provide reasonable results. Then, the variance on the estimated quantities of interest is plotted for comparison.
+
+\section{First case study: a very simple background}
+\label{sec:3_1}
+
+The first case study is a very simple one, where all of the plasma background parameters are chosen as constants. This allows to investigate the performance of KDMC in a setting where it is known to converge to the kinetic solution.
+
+The chosen plasma parameters are summarised in Table \ref{tab:ok}. The spatial domain is \(\mathcal{D}=[0,1]\). The recombination source is the Gaussian
+\begin{equation}
+    S = 2.5\times10^{23}\,e^{-\frac{(x-0.5)^2}{0.1^2}}\ \text{s\textsuperscript{-1}}
+\end{equation}
+centered around the center of the domain \(\mathcal{D}\).
+
+\begin{table}
+    \centering
+    \begin{tabular}{@{}llr@{}}
+        \toprule
+        Plasma quantity    & Value & Unit \\
+        \midrule
+        \(R_i\)    & \(4\times10^6\) & s\textsuperscript{-1}   \\
+        \(R_{cx}\) & \(4\times10^7\) & s\textsuperscript{-1}   \\
+        \(u_p\)    & \(750\)         & m s\textsuperscript{-1} \\
+        \(T_p\)    & \(8.35\)        & eV                      \\
+        \bottomrule
+    \end{tabular}
+    \caption{Plasma background quantities for the very simple case study.}
+    \label{tab:ok}
+\end{table}
+
+In this case study, six quantities are analysed. First, three physically relevant hydrodynamic quantities are studied: the neutral mass density
+\begin{equation}
+    \rho_n = m_n \int f_n dv\,,
+\end{equation}
+the neutral bulk velocity
+\begin{equation}
+    u_n = \frac{\int v f_n dv}{\int f_n dv}\,,
+\end{equation}
+and the neutral temperature
+\begin{equation}
+    T_n = m_n \frac{\int \|v-u_n\|^2 f_n dv}{\int f_n dv}\,.
+\end{equation}
+Then, the mass source, momentum source, and energy source \ref{eq:neutrals_source_kinetic_to_fluid_mass}-\ref{eq:neutrals_source_kinetic_to_fluid_energy} are investigated. We first show the quantities themselves, to verify that KD does indeed provide consistent values for these. Subsequently, we show the empirical variance on the estimated quantities.
+
+Five methods are investigated:
+\begin{itemize}
+    \item A purely kinetic simulation, denoted by K. This serves as a reference solution for all other methods.
+    \item A finite volume fluid solver solving Equation \ref{eq:neutral_density_fluid_limit_advection_diffusion_pseudo_time}, denoted by F. The finite volume method uses a first order upwind flux reconstruction for the advection term.
+    \item A simulation of KD with the FA fluid estimation method. Such simulations are denoted by KD-FA.
+    \item A simulation of KD with the FI fluid estimation method. Such simulations are denoted by KD-FI.
+    \item A simulation of KD with the FIK fluid estimation method. Such simulations are denoted by KD-FIK.
+\end{itemize}
+The spatial domain is split in \(200\) cells of equal size; the track-length estimates of the kinetic simulation and of the kinetic flights of KD are computed inside those cells. The finite volume solver uses a spatial discretisation based on the same cells. The KD algorithms use a time step \(\Delta t = 4\times10^{-5}\) (s).
+
+The K algorithm and the KD algorithms are simulated with \(1000000\) particles. In order to quantify the variance on the estimated quantities, the particles are split into \(100\) batches of \(10000\) particles, and the empirical variance is computed in each cell over the \(100\) batches.
+
+It is assumed that all reflections at the boundaries are perfectly specular. In the K method, this is simulated in a straightforward way with specular reflections of the particles. In the F method, this is modeled using no-flux boundary conditions. In the KD-methods, the boundaries are treated kinetically during the kinetic flights; and if a boundary is crossed during a fluid flight, then the fluid flight is discarded and the complete KD time-step is simulated kinetically. This is the treatment of boundaries that was proposed originally in \cite{mortier_kinetic-diffusion_2019}, but we should note that it is possible to handle boundary conditions in a more efficient manner \cite{steel_fluid_2025}.
+
+\subsection{Density, bulk velocity, temperature}
+\label{sec:3_1_1}
+
+Figures \ref{fig:case_study_1/hydroqnt_sources/rho_n}-\ref{fig:case_study_1/hydroqnt_sources/T_n} show the estimated hydrodynamic quantities \(\rho_n\), \(u_n\), and \(T_n\).
+
+We see that the F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably good approximations to the reference solution provided by the K method.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources/rho_n.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources/rho_n}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources/u_n.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources/u_n}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources/T_n.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources/T_n}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_1/hydroqnt_sources/hydroqnt}
+\end{figure}
+
+\subsection{Density, momentum, and energy sources}
+\label{sec:3_1_2}
+
+Figures \ref{fig:case_study_1/hydroqnt_sources/S_rho}-\ref{fig:case_study_1/hydroqnt_sources/S_E} show the estimated sources \(S_\rho\), \(S_p\), and \(S_E\).
+
+Again, we see that F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably good approximations to the reference solution provided by the K method.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources/S_rho.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources/S_rho}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources/S_p.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources/S_p}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources/S_E.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources/S_E}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_1/hydroqnt_sources/sources}
+\end{figure}
+
+\subsection{Variance on the estimated density, bulk velocity, and temperature}
+\label{sec:3_1_3}
+
+Figures \ref{fig:case_study_1/hydroqnt_sources_variance/rho_n_var}-\ref{fig:case_study_1/hydroqnt_sources_variance/T_n_var} show the empirical variance on the estimated hydrodynamic quantities \(\rho\), \(u_n\), and \(T_n\).
+
+We can immediately make one observation: in general, with the same number of particles, the KD methods result in a lower variance on the estimated quantities than the K method. Intuitively, this can be understood as follows: in the K method, the QoIs are estimated only with the stochastic track-length estimator; hence, they have a high variance. On the other hand, in the KD method, part of the QoIs is estimated using a deterministic fluid solver. As a consequence, the QoIs resulting from the KD methods have a lower variance.
+
+The second important observation one can make is that, for the estimated mass density \(\rho\), the KD-FIK method results in a significantly lower variance than all other methods. Additionally, the KD-FIK also results in a lower variance for the estimated temperature \(T_n\).
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources_variance/rho_n_var.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources_variance/rho_n_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources_variance/u_n_var.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources_variance/u_n_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources_variance/T_n_var.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources_variance/T_n_var}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_1/hydroqnt_sources_variance/hydroqnt}
+\end{figure}
+
+\subsection{Variance on the estimated density, momentum, and energy sources}
+\label{sec:3_1_4}
+
+Figures \ref{fig:case_study_1/hydroqnt_sources_variance/S_rho_var}-\ref{fig:case_study_1/hydroqnt_sources_variance/S_E_var} show the empirical variance on the estimated sources \(S_\rho\), \(S_p\), and \(S_E\).
+
+Again, we see that the KD methods result in a lower variance on the estimated quantities than the K method. Additionally, for the estimated mass source \(S_\rho\), the KD-FIK method has again a significantly lower variance than all other methods. However, for the other sources, the variance of the KD-FIK method is similar to the variances of the other KD methods.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources_variance/S_rho_var.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources_variance/S_rho_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources_variance/S_p_var.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources_variance/S_p_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_1/hydroqnt_sources_variance/S_E_var.png}
+        \caption{}
+        \label{fig:case_study_1/hydroqnt_sources_variance/S_E_var}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_1/hydroqnt_sources_variance/sources}
+\end{figure}
+
+\section{Second case study: a more realistic background}
+\label{sec:3_2}
+
+The plasma background for the second case study is a more realistic one based on \cite[Experiment 3]{maes_hilbert_2023}.
+
+All parameters are taken identical to the ones of \cite[Experiment 3]{maes_hilbert_2023}, except that deuterium is considered instead of hydrogen-1. Additionally, the periodic boundary conditions of the original experiment are replaced by perfectly specular boundary conditions.
+
+The same quantities as in case study 1 are studied, and the same five methods are investigated.
+
+The same spatial grid as in case study 1 is used. The KDMC algorithms uses again a time step \(\Delta t = 4\times10^{-5}\) (s).
+
+The K algorithm and the KD algorithms are simulated with the same number of particles and the same number of batches for the variance as in case study 1.
+
+\subsection{Density, bulk velocity, temperature}
+\label{sec:3_2_1}
+
+Figures \ref{fig:case_study_2/hydroqnt_sources/rho_n}-\ref{fig:case_study_2/hydroqnt_sources/T_n} show the estimated hydrodynamic quantities \(\rho_n\), \(u_n\), and \(T_n\).
+
+We see that the F, KD-FI, and FD-FIK methods all provide reasonably good approximations to the reference solution provided by the K method. However, for the mass density \(\rho\), the KD-FA solution shows a slight discrepancy compared to the reference solution.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources/rho_n.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources/rho_n}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources/u_n.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources/u_n}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources/T_n.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources/T_n}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_2/hydroqnt_sources/hydroqnt}
+\end{figure}
+
+\subsection{Density, momentum, and energy sources}
+\label{sec:3_2_2}
+
+Figures \ref{fig:case_study_2/hydroqnt_sources/S_rho}-\ref{fig:case_study_2/hydroqnt_sources/S_E} show the estimated sources \(S_\rho\), \(S_p\), and \(S_E\).
+
+This time, we see that the F, KD-FA, KD-FI, and FD-FIK methods do not always provide good approximations to the reference solution provided by the K method. This is especially true for the energy source \(S_E\) shown in figure \ref{fig:case_study_2/hydroqnt_sources/S_E}, where a large error is present between the kinetic reference and the KD solutions. Additionally, for the mass source \(S_\rho\) (Figure \ref{fig:case_study_2/hydroqnt_sources/S_rho}), the KD-FA solution contains again a discrepancy compared to the reference solution.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources/S_rho.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources/S_rho}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources/S_p.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources/S_p}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources/S_E.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources/S_E}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_2/hydroqnt_sources/sources}
+\end{figure}
+
+\subsection{Variance on the estimated density, bulk velocity, and temperature}
+\label{sec:3_2_3}
+
+Figures \ref{fig:case_study_2/hydroqnt_sources_variance/rho_n_var}-\ref{fig:case_study_2/hydroqnt_sources_variance/T_n_var} show the empirical variance on the estimated hydrodynamic quantities \(\rho\), \(u_n\), and \(T_n\).
+
+Again, with the same number of particles as the K method, the KD methods result in a lower variance on the estimated quantities than the K method.
+
+Additionally, the KD-FI and KD-FIK methods result in a lower variance than the KD-FA method for the mass density \(\rho_n\).
+
+Finally, for the neutral temperature \(T_n\), the KD-FIK has a lower variance than the other methods.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources_variance/rho_n_var.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources_variance/rho_n_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources_variance/u_n_var.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources_variance/u_n_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources_variance/T_n_var.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources_variance/T_n_var}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_2/hydroqnt_sources_variance/hydroqnt}
+\end{figure}
+
+\subsection{Variance on the estimated density, momentum, and energy sources}
+\label{sec:3_2_4}
+
+Figures \ref{fig:case_study_2/hydroqnt_sources_variance/S_rho_var}-\ref{fig:case_study_2/hydroqnt_sources_variance/S_E_var} show the empirical variance on the estimated sources \(S_\rho\), \(S_p\), and \(S_E\).
+
+Again, in general, we see that the KD methods result in a lower variance on the estimated quantities than the K method. 
+
+For the estimation of \(S_p\) and \(S_E\), all KD methods result in similar variances.
+
+However, for the estimation of \(S_\rho\), the variance in the KD-FI method is smaller than in the KD-FA method; and additionally, the variance in the KD-FIK method is smaller than in the KD-FI method.
+
+\begin{figure}[htbp]
+    \centering
+    \captionsetup{width=\textwidth,type=figure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources_variance/S_rho_var.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources_variance/S_rho_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources_variance/S_p_var.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources_variance/S_p_var}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{case_study_2/hydroqnt_sources_variance/S_E_var.png}
+        \caption{}
+        \label{fig:case_study_2/hydroqnt_sources_variance/S_E_var}
+    \end{subfigure}
+    \caption{}
+    \label{fig:case_study_2/hydroqnt_sources_variance/sources}
+\end{figure}
+
+\section{Conclusion}
+\label{sec:3_3}
+
+Three conclusions can be drawn from the results of this chapter. First, as can be expected from the fact that the KD algorithm combines a deterministic fluid estimation method with the usual stochastic kinetic estimation methods, for the same number of particles, the variance on the QoIs estimated by the KD algorithms are smaller than with the kinetic algorithm. The second conclusion is that, between the three fluid estimation methods considered in this thesis, one seems to result in slightly less variance than the others: the FIK estimation method. Third, between the three KD fluid estimation methods, the FA method results sometime in more variance. An explanation for this is difficult to determine with certainty, but one contributing factor could be the used stochastic average time horizon, causing additional variance in the estimates.
