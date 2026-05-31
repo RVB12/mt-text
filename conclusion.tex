@@ -1,6 +1,26 @@
 \chapter{Conclusion}
 \label{cha:conclusion}
-The final chapter contains the overall conclusion. It also contains
-suggestions for future work and industrial applications.
 
-\lipsum[1-7]
+\section{Conclusions}
+\label{cha:conclusion_1}
+
+Chapter \ref{cha:1} of this thesis provided an introduction to part of the history of nuclear fusion and numerical methods for fusion simulations. The explanation of numerical methods started with the very general Boltzmann equation, then shifted towards a glimpse about reduced order models that can be derived from the Boltzmann equation, and finished with the Maxwellian distribution, coupled plasma-neutral simulations, and an introduction to hybrid methods. Chapter \ref{cha:1} ended with the situation and outline of this thesis; the main points are the restriction of this thesis to deuterium neutrals in the scrape-off layer of reactors, with a simplification of the general Boltzmann equation to the more specialised Boltzmann-BGK equation.
+
+Chapter \ref{cha:2} presented the hybrid algorithm that is the subject of this thesis, namely the kinetic-diffusion algorithm. The chapter started with an introduction to the simulation of the kinetic equation and the associated estimation of quantities of interest. Next, it was then showed how an advection diffusion limit can be derived from the kinetic equation, and this naturally lead to kinetic-diffusion algorithm. Finally, estimation in the kinetic-diffusion algorithm was presented; and in particular, estimation methods for the fluid part of the algorithm were given, with two novel method.
+
+Chapter \ref{cha:3} provided a numerical investigation of the three previously presented fluid estimation methods. In particular, six quantities of interest and their variance were computed, in two test cases. The main results are that among the three fluid estimation methods, the infinite time horizon estimation method with kinetic moments seems to exhibit slightly less variance on the estimated quantities of interest. However, questions remain. In particular, for the more realistic one of the two test cases, a very large error is present in the energy source to the plasma estimated by the hybrid methods. It also appeared that, for the same test case, the averaged time horizon fluid estimation method shows discrepancies compared to the kinetic reference, both for the neutral mass density and the mass source.
+
+\section{Further research}
+\label{cha:conclusion_2}
+
+Several questions remain open about the kinetic diffusion algorithm.
+
+First, as discrepancies remain for some estimated quantities of interest; and the reason for those is currently unclear.
+
+Additionally, in this thesis, quantities of interest in the fluid steps of the algorithm are estimated using the same advection-diffusion equation as in the kinetic-diffusion algorithm, together with expressions based on an Hilbert expansion of the distribution function for the momentum and energy of neutrals. Those expressions are approximations, and a natural question is different fluid models could be used in the post processing step of the kinetic diffusion algorithm.
+
+The kinetic-diffusion algorithm also contains at least two parameters whose selection is not immediate.
+
+The main one is the time step \(\Delta t\), whose correct selection is important since a larger time step results in a faster but potentially less accurate solution. There is currently no obvious automatic method for selecting this time step, and doing this requires time consuming manual work.
+
+The second one is the grid used for the spatial discretisation of the estimated quantities. In the present work, only equally-sized cells have been considered. However, a natural idea would be to use larger cells in regions of the computation domain in which quantities of interest vary slowly, and smaller cells in regions of the computational domain where quantities of interest vary quickly.
