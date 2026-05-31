@@ -18,7 +18,7 @@ From this period on, tokamaks would gain widespread attention, and tokamak facil
 
 Numerous experiments would be carried out for the next 30 years, from the 1970s to the 1990s. For example, auxiliary plasma heating facilities would be investigated, including electron cyclotron resonance, neutral beam injection, or adiabatic compression. (These additional heating methods are needed because Ohmic heating of the plasma on its own is not enough to bring a plasma to high enough temperatures for fusion. For example, ITER is planned to use two of the above systems: neutral beam injection, Electron Cyclotron Resonance Heating, and additionally Ion Cyclotron Resonance Heating \cite{noauthor_external_nodate}). Other investigated questions include the effect and optimisation of the shape of the plasma cross-section, the study of different materials for the reactor wall, and results on the disruption instability. In 1983, the "Joint European Torus" (JET) reactor was commissioned in Culham, UK. This reactor achieved many impressive results: in 1997 for example, it achieved a record power of 16.1 MW through deuterium-tritium fusion, a record which still holds today. Other notable reactors include: TFTR (USA), EAST (China), KSTAR (South Korea), WEST (France), and many others.
 
-At the end of the 1980s, a new beast started entering the scene: in November 1985, the proposal of a joint international new-generation tokamak was presented by the USSR. This would lead to the international thermonuclear experimental reactor, or ITER, with currently seven participating members: China, the European Union, India, Japan, Korea, Russia, and the United States. The project has multiple goals, but the most important one is probably reaching for the first time net energy gain, with \(Q = P_{fus} / P_{aux} = 10\).
+At the end of the 1980s, a new player entered the scene: in November 1985, the proposal of a joint international new-generation tokamak was presented by the USSR. This would lead to the international thermonuclear experimental reactor, or ITER, with currently seven participating members: China, the European Union, India, Japan, Korea, Russia, and the United States. The project has multiple goals, but the most important one is probably reaching for the first time net energy gain, with \(Q = P_{fus} / P_{aux} = 10\).
 Its construction began in 2007, and full-scale DT-plasma experiments were originally planned for 2027. However, the project has undergone many delays since its start, and the current timeline predicts deuterium tritium experiments not before 2039 \cite{noauthor_few_nodate}.
 
 \subsection{The deuterium tritium reaction}
@@ -56,17 +56,17 @@ As shown in figure \ref{fig:tokamak}, a tokamak is essentially a torus shaped ch
 
 Consider a gas consisting of possibly multiple species. For example, this typically includes neutrals, ions, and electrons, different atoms, different isotopes of an atom, atoms in excited states or in ground states, etc. A statistical description of such a gas can be given by a set of population functions \(f_i(x,v,t)\), where \(x\) corresponds to position, \(v\) to velocity, \(t\) to time, and \(i\) to the species index \cite{braginskii_transport_1965}. \(f_i(x,v,t)dxdvdt\) then describes how much particles of a given species are contained within the infinitesimal volume \(dxdvdt\). The dynamics of the \(f_i\) can be described by a Boltzmann equation:
 \begin{equation}
-    \frac{\partial}{\partial t} f_i + v\cdot\nabla_x f_i + \frac{F_i}{m_i}\cdot\nabla_v f_i = C_i
+    \frac{\partial}{\partial t} f_i + v\cdot\nabla_x f_i + \frac{F_i}{m_i}\cdot\nabla_v f_i = C_i\,.
     \label{eq:multi_species_boltzmann}
 \end{equation}
 The second term describes the in and out flow of particles in a volume \(dxdvdt\) caused by the own velocity of the particles. The third term describes the in and out flow of particles in a volume \(dxdvdt\) caused by macroscopic forces acting on particles. The right hand side describes various collisions that particles undergo with each other. Typically, macroscopic forces acting on particles are electro-magnetic forces and gravity:
 \begin{equation}
-    F_i = q_i (E + v\times B) + m_i g
+    F_i = q_i (E + v\times B) + m_i g\,;
     \label{eq:multi_species_boltzmann_macro_forces}
 \end{equation}
-; even if gravity is often neglected in plasma computations. The collision term actually corresponds to forces acting on particles too, but microscopic forces, such as close-distance Coulomb repulsion or attraction between particles, or nuclear forces. A species \(i\) can undergo collisions with all other species, including itself. As a consequence, the collision term is actually a sum over collision terms with all other species:
+even if gravity is often neglected in plasma computations. The collision term actually corresponds to forces acting on particles too, but microscopic forces, such as close-distance Coulomb repulsion or attraction between particles, or nuclear forces. A species \(i\) can undergo collisions with all other species, including itself. As a consequence, the collision term is actually a sum over collision terms with all other species:
 \begin{equation}
-    C_i = \sum_{j} C_{i,j}(f_i,f_j)
+    C_i = \sum_{j} C_{i,j}(f_i,f_j)\,.
 \end{equation}
 
 Collisions can be elastic (energy and momentum are conserved) or inelastic (momentum is conserved, but not energy). In the former case, no kinetic energy of particles is converted to internal energy of particles. In the latter case, kinetic energy can be converted to internal energy: for example, vibrational energy of a molecule, rotational energy of a molecule, transition of an atom from its quantum ground state to a higher state, etc.
@@ -102,64 +102,66 @@ Many reduced order models can be derived, depending on the phenomena that are de
 
 In order to derive the Braginskii equations \cite{braginskii_transport_1965}, we start from equation \ref{eq:multi_species_boltzmann}. Taking its zeroth moment:
 \begin{equation}
-    \int (\frac{\partial}{\partial t} f_i + v\cdot\nabla_x f_i + [\frac{q_i}{m_i}(E + v \times B) + g]\cdot\nabla_v f_i) dv = \int C_i dv
-    \label{eq:braginskii_continuity}
+    m_i \int \biggl(\frac{\partial}{\partial t} f_i + v\cdot\nabla_x f_i + \biggl[\frac{q_i}{m_i}(E + v \times B) + g\biggr]\cdot\nabla_v f_i\biggr) dv = m_i \int C_i dv\,,
 \end{equation}
-, one obtains the continuity equation:
+, one obtains the continuity equation
 \begin{equation}
-    \frac{\partial}{\partial t}n_i + \nabla_x\cdot (V_i n_i) = \int C_i dv
+    \frac{\partial}{\partial t}\rho_i + \nabla_x\cdot (u_i \rho_i) = m_i \int C_i dv\,;\label{eq:braginskii_continuity}
 \end{equation}
-The continuity equation expresses conservation of mass: the second term on the left expresses the in or outflow of mass in a volume element, and the right hand side contains all sources and sinks of mass due to interactions with other particles.
+where \(\rho_i = m_i \int f_i dv\) is the mass density of particles \(i\), and \(u_i = \int v f_i dv / \int f_i dv\) is the bulk velocity of particles \(i\). The continuity equation expresses conservation of mass: the second term on the left expresses the in or outflow of mass in a volume element, and the right hand side contains all sources and sinks of mass due to interactions with other particles.
 
-Taking the first moment \(\int m_i v\,.\,dv\) of equation \ref{eq:multi_species_boltzmann}, one obtains the momentum equation:
+Taking the first moment \(\int m_i v\,.\,dv\) of equation \ref{eq:multi_species_boltzmann}, one obtains the momentum equation
 \begin{equation}
     \begin{split}
-        \frac{\partial}{\partial t}(m_i n_i V_i) + \nabla_x\cdot(m_i n_i V_i V_i^T) + \nabla_x\cdot P_i\\
-        = n_i q_i (E + V_i \times B) + n_i m_i F_i + \int m_i v C_i dv
+        \frac{\partial}{\partial t}(\rho_i u_i) + \nabla_x\cdot\Bigl(\rho_i u_i u_i^T\Bigr) + \nabla_x\cdot P_i\\
+        = \rho_i q_i (E + u_i \times B) + \rho_i F_i + \int m_i v C_i dv\,,
         \label{eq:braginskii_momentum}
     \end{split}
 \end{equation}
-This equation expresses conservation of momentum: the first two terms on the right expresses the gain of momentum of species \(i\) due to external forces, and the second term on the right express the momentum that is exchanged with other species. On the left, the second term represents the transport of momentum due to the bulk flow of particles, and the the third term represents the transport of momentum due to pressure gradients.
+where \(P_i = m_i \int (v - u_i)(v - u_i)^T f dv\) is the pressure tensor for particles \(i\). This equation expresses conservation of momentum: the first two terms on the right expresses the gain of momentum of species \(i\) due to external forces, and the second term on the right express the momentum that is exchanged with other species. On the left, the second term represents the transport of momentum due to the bulk flow of particles, and the the third term represents the transport of momentum due to pressure gradients.
 
 Finally, taking the second moment \(\int 1/2\,m_i \|v\|^2\,.\,dv\) of \ref{eq:multi_species_boltzmann}, one obtains the energy equation:
 \begin{equation}
     \begin{split}
-        \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + h_i)\\
-        = n_i m_i F_i \cdot V_i + n_i q_i (E \cdot V_i) + \int m_i \|v\|^2 C_i dv
+        \frac{\partial}{\partial t}\biggl(\frac{1}{2} \rho_i \|u_i\|^2 + \frac{3}{2}T_i\biggr) + \nabla_x\biggl[\biggl(\frac{1}{2}\rho_i \|u_i\|^2 + \frac{3}{2}T_i\biggr)u_i\biggr] + \nabla_x(P_i u_i + h_i)\\
+        = \rho_i F_i \cdot u_i + \rho_i q_i (E \cdot u_i) + \int m_i \|v\|^2 C_i dv\,,
         \label{eq:braginskii_energy}
     \end{split}
 \end{equation}
+where \(T_i = \frac{m_i}{3} \int \|v-u_i\|^2 f dv\) is the temperature of particles \(i\) and \(h_i = m_i \int \|v-u_i\| (v-u_i) f dv\) is the heat flux vector of particles \(i\).
 
-Equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} are not closed, and one must provide a closure by making use of ad-hoc assumptions. For example, one can neglect the heat flux \(q_i\), and use an equation of state relating pressure and temperature such as \(P = \frac{T_i}{n_i}\) \cite{bodenheimer_numerical_2006}. One can even carry on the procedure above to higher order moments and provide closures for larger moments, with the hope of achieving higher accuracy and of being able to model more phenomena. See for example \cite{mcdonald_extended_2011}.
+Equations \ref{eq:braginskii_continuity}, \ref{eq:braginskii_momentum}, \ref{eq:braginskii_energy} are not closed, and to provide a closure, one can for example make use use of phenomenological models together with well chosen assumptions.
 
 \subsubsection{Navier-Stokes equations}
 \label{sec:1_2_2_2}
 
-The Braginskii equations are a generalisation of the Navier-Stokes equations: in the absence of macroscopic electric and magnetic fields, or if the considered particles are not charged, equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} reduce to the Navier-Stokes equations. Namely:
+The Braginskii equations are a generalisation of the Navier-Stokes equations: in the absence of macroscopic electric and magnetic fields, or if the considered particles are not charged, equations \ref{eq:braginskii_continuity}, \ref{eq:braginskii_momentum}, \ref{eq:braginskii_energy} reduce to the Navier-Stokes equations. Namely:
 \begin{equation}
-    \frac{\partial}{\partial t}n_i + \nabla_x\cdot (V_i n_i) = \int C_i dv
+    \frac{\partial}{\partial t}\rho_i + \nabla_x\cdot (u_i \rho_i) = m_i \int C_idv\,,
     \label{eq:navier_stokes_continuity}
 \end{equation}
 \begin{equation}
-    \frac{\partial}{\partial t}(m_i n_i V_i) + \nabla_x\cdot(m_i n_i V_i V_i^T) + \nabla_x\cdot P_i = n_i m_i g_i + \int m_i v C_i dv
+    \frac{\partial}{\partial t}(\rho_i u_i) + \nabla_x\cdot\Bigl(\rho_i u_i u_i^T\Bigr) + \nabla_x\cdot P_i = \rho_i g_i + m_i \int v C_i dv\,,
     \label{eq:navier_stokes_momentum}
 \end{equation}
 \begin{equation}
     \begin{split}
-        \frac{\partial}{\partial t}(\frac{1}{2} m_i n_i \|V_i\|^2 + \frac{3}{2}T_i) + \nabla_x[(\frac{1}{2}m_i n_i \|V_i\|^2 + \frac{3}{2}T_i)V_i] + \nabla_x(P_i V_i + h_i)\\
-        = n_i m_i g_i \cdot V_i + \int \frac{1}{2} m_i \|v\|^2 C_i dv
+        \frac{\partial}{\partial t}\biggl(\frac{1}{2} \rho_i \|u_i\|^2 + \frac{3}{2}T_i\biggr) + \nabla_x\cdot\Biggl[\biggl(\frac{1}{2}\rho_i \|u_i\|^2 + \frac{3}{2}T_i\biggr)u_i\Biggr] + \nabla_x\cdot(P_i u_i + h_i)\\
+        = \rho_i g_i \cdot u_i + m_i \int \frac{1}{2} \|v\|^2 C_i dv\,.
         \label{eq:navier_stokes_energy}
     \end{split}
 \end{equation}
+
+Again, equations \ref{eq:navier_stokes_continuity}, \ref{eq:navier_stokes_momentum}, \ref{eq:navier_stokes_energy} are not closed. To provide a closure, one can for example neglect the heat flux \(q_i\), and use an equation of state relating pressure and temperature such as \(P = \frac{T_i}{n_i}\) \cite{bodenheimer_numerical_2006}. One can even carry on the procedure above to higher order moments and provide closures for larger moments, with the hope of achieving higher accuracy and of being able to model more phenomena. See for example \cite{mcdonald_extended_2011}.
 
 \subsection{The Maxwellian distribution}
 \label{sec:1_2_3}
 
 One distribution is of particular importance for the kinetic theory of gases: the drifting Maxwellian velocity distribution. It describes the velocity distribution of a gas that has reached thermodynamic equilibrium. In three dimensions, the distribution is given by
 \begin{equation}
-    \mathcal{M}(v;x) = \Bigl(\frac{m}{2\pi T}\Bigr)^{\frac{3}{2}}e^{\frac{-m\|v - V\|^2}{2T}}
+    \mathcal{M}(v;x) = \Bigl(\frac{m}{2\pi T}\Bigr)^{\frac{3}{2}}e^{\frac{-m\|v - u\|^2}{2T}}\,,
 \end{equation}
-This equation was first described by Maxwell in 1859 \cite{maxwell_v_1860}, even if nowadays the given proof is generally considered to be incorrect. A more complete proof was given later by Boltzmann and Lorentz. The latter proof relies on the assumption of molecular chaos, which is nowadays seen as unjustified too. However, the derivation still gives many useful insights and mathematical relations. For an introduction to the subject, see for example \cite{jeans_introduction_2009}.
+where \(T\) is the gas temperature and \(u\) is the gas bulk velocity. This equation was first described by Maxwell in 1859 \cite{maxwell_v_1860}, even if nowadays the given proof is generally considered to be incorrect. A more complete proof was given later by Boltzmann and Lorentz. The latter proof relies on the assumption of molecular chaos, which is nowadays seen as unjustified too. However, the derivation still gives many useful insights and mathematical relations. For an introduction to the subject, see for example \cite{jeans_introduction_2009}.
 
 \subsection{Coupled plasma-neutral simulations}
 \label{sec:1_2_4}
@@ -170,17 +172,17 @@ A common pattern in the development of plasma edge fusion codes is to use a Brag
 
 The two populations interact via the collision terms \(C_i\) again. To obtain the source terms from the kinetic population to the fluid population, one can use the estimated distribution \(f_i\) and compute its moments. Specifically, source terms from a kinetic population \(j\) to a fluid population \(i\) are given by:
 \begin{align}
-    S_{n,i,j} &= \int C_{i,j} dv & \text{(particle source)}\label{eq:source_kinetic_to_fluid_particles}\\
+    S_{\rho,i,j} &= \int m_i C_{i,j} dv & \text{(mass source)}\label{eq:source_kinetic_to_fluid_mass}\\
     S_{p,i,j} &= \int m_i v C_{i,j} dv & \text{(momentum source)}\label{eq:source_kinetic_to_fluid_momentum}\\
     S_{E,i,j} &= \int \frac{1}{2} m_i \|v\|^2 C_{i,j} dv & \text{(energy source)}\label{eq:source_kinetic_to_fluid_energy}
 \end{align}
 
-Obtaining source terms from a fluid population to a kinetic population is more difficult, because when using a fluid model, the details of the underlying distribution \(f_i\) are lost. A typical approach is to assume that particles entering the kinetic population follow a Maxwellian distribution. Since a Maxwellian distribution is defined by its intensity \(n(x)\), its mean velocity \(V(x)\), and its temperature \(T(x)\), this means that any reduced order model should at least solve these three moments in order to be coupled with a kinetic simulation.
+Obtaining source terms from a fluid population to a kinetic population is more difficult, because when using a fluid model, the details of the underlying distribution \(f_i\) are lost. A typical approach is to assume that particles entering the kinetic population follow a Maxwellian distribution. Since a Maxwellian distribution is defined by its density \(\rho(x)\), its mean velocity \(u(x)\), and its temperature \(T(x)\), this means that any reduced order model should at least solve these three moments in order to be coupled with a kinetic simulation.
 
 \subsubsection{Example of a coupled simulation}
 \label{sec:1_2_4_1}
 
-We illustrate the concept of coupled kinetic-fluid simulation with an example from \cite{mortier_advanced_2020}, based itself on \cite{ghoos_accuracy-based_2019}. The numerical experiment consists of the toroidal section of the plasma, and assumes a constant plasma temperature of \(40\) eV throughout the domain \([0, L] = [0, 0.1]\). Figure \ref{fig:coupled_simulation} shows the plasma density at different iteration of a coupled simulation. Clearly, the plasma density converges to a solution.
+We illustrate the concept of coupled kinetic-fluid simulation with an example from \cite{mortier_advanced_2020}, based itself on \cite{ghoos_accuracy-based_2019}. The numerical experiment consists of the toroidal section of a nuclear fusion plasma, and assumes a constant plasma temperature of \(40\) eV throughout the domain \([0, L] = [0, 0.1]\). Figure \ref{fig:coupled_simulation} shows the plasma density at different iteration of a coupled simulation. Clearly, the plasma density converges to a solution.
 
 \begin{figure}
     \centering
@@ -231,13 +233,13 @@ Three interactions between the deuterium neutrals and the plasma background are 
 
 Charge-exchange collisions are modelled via a Bhatnagar-Gross-Krook collision operator (BGK operator) \cite{bhatnagar_model_1954}. This collision operator reads 
 \begin{equation}
-    R_{cx} \biggl(\mathcal{M}\int f_n dv - f_n\biggr)
+    R_{cx} \biggl(\mathcal{M}\int f_n dv - f_n\biggr)\,,
 \end{equation}
-, where:
+where
 \begin{itemize}
-    \item \(f_n\) is the distribution of neutrals in velocity-space phase space.
-    \item \(R_{cx}\) is the charge-exchange collision rate.
-    \item \(\mathcal{M} = \Bigl(\frac{m_p}{2\pi T_p}\Bigr)^{\frac{3}{2}}e^{\frac{-m_p\|v - u_p\|^2}{2T_p}}\) is the Maxwellian distribution describing the plasma in thermal equilibrium. \(u_p\) is the mean plasma velocity and \(T_p\) is the plasma temperature.
+    \item \(f_n\) is the distribution of neutrals in velocity-space phase space,
+    \item \(R_{cx}\) is the charge-exchange collision rate,
+    \item and \(\mathcal{M} = \Bigl(\frac{m_p}{2\pi T_p}\Bigr)^{\frac{3}{2}}e^{\frac{-m_p\|v - u_p\|^2}{2T_p}}\) is the Maxwellian distribution describing the plasma in thermal equilibrium. \(u_p\) is the mean plasma velocity, \(T_p\) is the plasma temperature, and \(m_p\) is the mass of a plasma ion (a deuterium ion).
 \end{itemize}
 
 The BGK operator provides a simplification for more general collision operators, but that makes it more tractable. It is a so-called "relaxation" operator, in the sense that it assumes that the general effect of collisions between the neutrals and the plasma background is to bring the neutral distribution back to an equilibrium distribution, and that the rate at which this happens is given by the collision frequency \(R_{cx}\).
@@ -250,27 +252,27 @@ Furthermore, since the deuterium neutrals carry no charge, and since gravity is 
 
 As consequence, the kinetic equation describing the neutrals is given by
 \begin{equation}
-    v\cdot\nabla_x f_n = S - R_i f_n + R_{cx} \biggl(\mathcal{M}\int f_n dv - f_n\biggr)
+    v\cdot\nabla_x f_n = S - R_i f_n + R_{cx} \biggl(\mathcal{M}\int f_n dv - f_n\biggr)\,.
     \label{eq:neutrals_boltzmann_bgk_steady_state}
 \end{equation}
 
-Under these conditions, the sources from the neutral deuterium population to the plasma background, that is, equations \ref{eq:source_kinetic_to_fluid_particles}, \ref{eq:source_kinetic_to_fluid_momentum}, \ref{eq:source_kinetic_to_fluid_energy}, become:
+Under these conditions, the sources from the neutral deuterium population to the plasma background, that is, equations \ref{eq:source_kinetic_to_fluid_mass}-\ref{eq:source_kinetic_to_fluid_energy} become
 \begin{align}
-    S_\rho &= R_i m_n \int f_n dv\label{eq:neutrals_source_kinetic_to_fluid_mass}\\
-    S_p &= R_i m_n \int v f_n dv - R_{cx} m_n u_p \int f_n dv + R_{cx} m_n \int v f_n dv\label{eq:neutrals_source_kinetic_to_fluid_momentum}\\
+    S_\rho &= R_i m_n \int f_n dv\label{eq:neutrals_source_kinetic_to_fluid_mass}\,,\\
+    S_p &= R_i m_n \int v f_n dv - R_{cx} m_n u_p \int f_n dv + R_{cx} m_n \int v f_n dv\label{eq:neutrals_source_kinetic_to_fluid_momentum}\,,\\
     S_E &= \frac{1}{2} R_i m_n \int \|v\|^2 f_n dv - \frac{1}{2} R_{cx} m_n \biggl(\frac{3T_p}{m_p} + \|u_p\|^2\biggr) \int f_n dv\label{eq:neutrals_source_kinetic_to_fluid_energy}\\
-    &+ \frac{1}{2} R_{cx} m_n \int \|v\|^2 f_n dv\nonumber
+    &+ \frac{1}{2} R_{cx} m_n \int \|v\|^2 f_n dv\,,\nonumber
 \end{align}
+where \(m_n\) is the mass of a deuterium neutral.
 
-% Hence, we see that there are actually three quantities of interest when solving equation \ref{eq:neutrals_boltzmann_bgk_steady_state}: the zeroth, first, and second moments \(\int f_n dv\), \(\int v f_n dv\) and \(\int \|v\|^2 f_n dv\).
-Hence, we see that there are actually three quantities of interest when solving equation \ref{eq:neutrals_boltzmann_bgk_steady_state}: the zeroth, first, and second moments of the neutral distribution:
+Hence, we see that there are actually three quantities of interest when solving equation \ref{eq:neutrals_boltzmann_bgk_steady_state}: the zeroth, first, and second moments of the neutral distribution
 \begin{align}
-    &\int f_n dv\label{eq:neutrals_zeroth_moment}\\
-    &\int v f_n dv\label{eq:neutrals_first_moment}\\
-    &\int \|v\|^2 f_n dv\label{eq:neutrals_second_moment}
+    &\int f_n dv\label{eq:neutrals_zeroth_moment}\,,\\
+    &\int v f_n dv\label{eq:neutrals_first_moment}\,,\\
+    &\int \|v\|^2 f_n dv\label{eq:neutrals_second_moment}\,.
 \end{align}
 
 \subsection{Thesis outline}
 \label{sec:1_3_2}
 
-This chapter introduced the necessary general background regarding nuclear fusion and numerical simulations in nuclear fusion. The next chapter goes more in detail into the particular hybrid method used in this thesis: the kinetic-diffusion algorithm (KDMC). Finally, the third chapter presents the work performed during this thesis: the comparison of fluid estimation methods in KDMC.
+This chapter introduced the necessary general background regarding nuclear fusion and numerical simulations in nuclear fusion. The next chapter goes more in detail into the particular hybrid method used in this thesis: the kinetic-diffusion algorithm (KD). Finally, the third chapter presents the work performed during this thesis: the comparison of fluid estimation methods in the KD algorithm.

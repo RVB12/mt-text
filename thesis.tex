@@ -47,6 +47,8 @@ Algorithm for Nuclear Fusion Applications},
 
 \graphicspath{{figures}{//wsl.localhost/Ubuntu/home/remi/Documents/Master/Master's thesis/Code/experiments}}
 
+\setcounter{tocdepth}{2}
+
 \begin{document}
 
 \begin{preface}
@@ -62,7 +64,7 @@ My family has also been very supportive, of course.
 \end{abstract}
 
 \begin{abstract*}[dutch]
-    Het onderwerp van de huidige tekst is de studie van een hybriede methode met toepassingen in kernfusie. Gassen zijn vaak goed voorspeld door kinetische modellen in toestanden met een grote vrije weglengte, en door vloeistofmodellen in toestanden met een korte vrije weglengte. Daarentegen, beide toestande zijn soms aanwezig in sommige problemen, en in deze gevallen, beide modellen falen. Deze thesis bestudeert de schatting van relevante grootheden in een recente kinetisch diffusieve en deeltjes gebaseerde hybriede methode. Deze relevante grootheden bevatten een kinetisch deel waarvan de schatting eenvoudig is. Anderzijds bevatten deze grootheden een vloeistof deel waarvan de schatting niet triviaal is. De huidige tekst vergelijkt een bestaande vloeistof methode met twee niewe methoden, volgens de variantie van de geschatte hoeveelheden. Het blijkt dat de variantie van één methode lichtjes kleiner is.
+    Het onderwerp van de huidige tekst is de studie van een hybride methode met toepassingen in kernfusie. Gassen zijn vaak goed voorspeld door kinetische modellen in toestanden met een grote vrije weglengte, en door vloeistofmodellen in toestanden met een korte vrije weglengte. Daarentegen, beide toestanden zijn soms aanwezig in sommige problemen, en in deze gevallen, beide modellen falen. Deze thesis bestudeert de schatting van relevante grootheden in een recente kinetisch-diffusieve en deeltjes gebaseerde hybride methode. Deze relevante grootheden bevatten een kinetisch deel waarvan de schatting eenvoudig is. Anderzijds bevatten deze grootheden een vloeistof deel waarvan de schatting niet triviaal is. De huidige tekst vergelijkt een bestaande vloeistof methode met twee nieuwe methoden, volgens de variantie van de geschatte hoeveelheden. Het blijkt dat de variantie van één methode lichtjes kleiner is.
 \end{abstract*}
 
 % A list of figures and tables is optional
@@ -77,9 +79,15 @@ My family has also been very supportive, of course.
 \begin{flushleft}
   \renewcommand{\arraystretch}{1.1}
   \begin{tabularx}{\textwidth}{@{}p{12mm}X@{}}
-    MCF   & Magnetic Confinement Fusion\\
     QoI   & Quantity of Interest\\
     AP    & Asymptotic Preserving\\
+    BGK   & Bhatnagar-Gross-Krook\\
+    K     & Kinetic\\
+    F     & Fluid\\
+    KD    & Kinetic Diffusion\\
+    FA    & Averaged time horizon fluid estimation method\\
+    FI    & Infinite time horizon fluid estimation method\\
+    FIK   & Infinite time horizon fluid estimation method with kinetic moments
   \end{tabularx}
 \end{flushleft}
 \section*{Symbols}
@@ -98,12 +106,11 @@ My family has also been very supportive, of course.
     \(B\)                         & Magnetic field\\
     \(g\)                         & Gravitational acceleration on earth\\
     \(\rho\)                      & Mass density\\
-    \(n\)                         & Particle density\\
-    \(V\)                         & Bulk velocity\\
+    \(u\)                         & Bulk velocity\\
     \(T\)                         & Temperature\\
     \(h\)                         & Heat flux\\
     \(\mathcal{M}\)               & Maxwell distribution\\
-    \(S_{n,i,j}\)                 & Particle source\\
+    \(S_{\rho,i,j}\)              & Particle source\\
     \(S_{p,i,j}\)                 & Momentum source\\
     \(S_{E,i,j}\)                 & Energy source\\
     \(\epsilon\)                  & Mean free path\\

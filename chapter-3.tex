@@ -6,7 +6,7 @@ In this chapter, the three fluid estimation methods discussed in the last chapte
 \section{First case study: a very simple background}
 \label{sec:3_1}
 
-The first case study is a very simple one, where all of the plasma background parameters are chosen as constants. This allows to investigate the performance of KDMC in a setting where it is known to converge to the kinetic solution.
+The first case study is a very simple one, where all of the plasma background parameters are chosen as constants. This allows to investigate the performance of KD in a setting where it is known to converge to the kinetic solution.
 
 The chosen plasma parameters are summarised in Table \ref{tab:ok}. The spatial domain is \(\mathcal{D}=[0,1]\). The recombination source is the Gaussian
 \begin{equation}
@@ -86,7 +86,7 @@ We see that the F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably good 
         \caption{}
         \label{fig:case_study_1/hydroqnt_sources/T_n}
     \end{subfigure}
-    \caption{}
+    \caption{Estimated hydrodynamic quantities for the first test case.}
     \label{fig:case_study_1/hydroqnt_sources/hydroqnt}
 \end{figure}
 
@@ -95,7 +95,7 @@ We see that the F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably good 
 
 Figures \ref{fig:case_study_1/hydroqnt_sources/S_rho}-\ref{fig:case_study_1/hydroqnt_sources/S_E} show the estimated sources \(S_\rho\), \(S_p\), and \(S_E\).
 
-Again, we see that F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably good approximations to the reference solution provided by the K method.
+Again, we see that the F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably good approximations to the reference solution provided by the K method.
 
 \begin{figure}[htbp]
     \centering
@@ -118,7 +118,7 @@ Again, we see that F, KD-FA, KD-FI, and FD-FIK methods all provide reasonably go
         \caption{}
         \label{fig:case_study_1/hydroqnt_sources/S_E}
     \end{subfigure}
-    \caption{}
+    \caption{Estimated sources for the first test case.}
     \label{fig:case_study_1/hydroqnt_sources/sources}
 \end{figure}
 
@@ -152,7 +152,7 @@ The second important observation one can make is that, for the estimated mass de
         \caption{}
         \label{fig:case_study_1/hydroqnt_sources_variance/T_n_var}
     \end{subfigure}
-    \caption{}
+    \caption{Variance on the estimated hydrodynamic quantities for the first test case.}
     \label{fig:case_study_1/hydroqnt_sources_variance/hydroqnt}
 \end{figure}
 
@@ -184,7 +184,7 @@ Again, we see that the KD methods result in a lower variance on the estimated qu
         \caption{}
         \label{fig:case_study_1/hydroqnt_sources_variance/S_E_var}
     \end{subfigure}
-    \caption{}
+    \caption{Variance on the estimated sources for the first test case.}
     \label{fig:case_study_1/hydroqnt_sources_variance/sources}
 \end{figure}
 
@@ -229,7 +229,7 @@ We see that the F, KD-FI, and FD-FIK methods all provide reasonably good approxi
         \caption{}
         \label{fig:case_study_2/hydroqnt_sources/T_n}
     \end{subfigure}
-    \caption{}
+    \caption{Estimated hydrodynamic quantities for the second test case.}
     \label{fig:case_study_2/hydroqnt_sources/hydroqnt}
 \end{figure}
 
@@ -261,7 +261,7 @@ This time, we see that the F, KD-FA, KD-FI, and FD-FIK methods do not always pro
         \caption{}
         \label{fig:case_study_2/hydroqnt_sources/S_E}
     \end{subfigure}
-    \caption{}
+    \caption{Estimated sources for the second test case.}
     \label{fig:case_study_2/hydroqnt_sources/sources}
 \end{figure}
 
@@ -297,7 +297,7 @@ Finally, for the neutral temperature \(T_n\), the KD-FIK has a lower variance th
         \caption{}
         \label{fig:case_study_2/hydroqnt_sources_variance/T_n_var}
     \end{subfigure}
-    \caption{}
+    \caption{Variance on the estimated hydrodynamic quantities for the second test case.}
     \label{fig:case_study_2/hydroqnt_sources_variance/hydroqnt}
 \end{figure}
 
@@ -333,7 +333,7 @@ However, for the estimation of \(S_\rho\), the variance in the KD-FI method is s
         \caption{}
         \label{fig:case_study_2/hydroqnt_sources_variance/S_E_var}
     \end{subfigure}
-    \caption{}
+    \caption{Variance on the estimated sources for the second test case.}
     \label{fig:case_study_2/hydroqnt_sources_variance/sources}
 \end{figure}
 
