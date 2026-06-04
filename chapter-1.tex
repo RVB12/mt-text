@@ -54,12 +54,12 @@ As shown in figure \ref{fig:tokamak}, a tokamak is essentially a torus shaped ch
 \subsection{The (multi-species) Boltzmann equation}
 \label{sec:1_2_1}
 
-Consider a gas consisting of possibly multiple species. For example, this typically includes neutrals, ions, and electrons, different atoms, different isotopes of an atom, atoms in excited states or in ground states, etc. A statistical description of such a gas can be given by a set of population functions \(f_i(x,v,t)\), where \(x\) corresponds to position, \(v\) to velocity, \(t\) to time, and \(i\) to the species index \cite{braginskii_transport_1965}. \(f_i(x,v,t)dxdvdt\) then describes how much particles of a given species are contained within the infinitesimal volume \(dxdvdt\). The dynamics of the \(f_i\) can be described by a Boltzmann equation:
+Consider a gas consisting of possibly multiple species. For example, this typically includes neutrals, ions, and electrons, different atoms, different isotopes of an atom, atoms in excited states or in ground states, etc. A statistical description of such a gas can be given by a set of population functions \(f_i(x,v,t)\), where \(x\) corresponds to position, \(v\) to velocity, \(t\) to time, and \(i\) to the species index \cite{braginskii_transport_1965}. \(f_i(x,v,t)dxdv\) then describes how much particles of a given species are contained within the infinitesimal volume \(dxdv\). The dynamics of the \(f_i\) can be described by a Boltzmann equation:
 \begin{equation}
     \frac{\partial}{\partial t} f_i + v\cdot\nabla_x f_i + \frac{F_i}{m_i}\cdot\nabla_v f_i = C_i\,.
     \label{eq:multi_species_boltzmann}
 \end{equation}
-The second term describes the in and out flow of particles in a volume \(dxdvdt\) caused by the own velocity of the particles. The third term describes the in and out flow of particles in a volume \(dxdvdt\) caused by macroscopic forces acting on particles. The right hand side describes various collisions that particles undergo with each other. Typically, macroscopic forces acting on particles are electro-magnetic forces and gravity:
+The second term describes the in and out flow of particles in a volume \(dxdv\) caused by the own velocity of the particles. The third term describes the in and out flow of particles in a volume \(dxdv\) caused by macroscopic forces acting on particles. The right hand side describes various collisions that particles undergo with each other. Typically, macroscopic forces acting on particles are electro-magnetic forces and gravity:
 \begin{equation}
     F_i = q_i (E + v\times B) + m_i g\,;
     \label{eq:multi_species_boltzmann_macro_forces}
