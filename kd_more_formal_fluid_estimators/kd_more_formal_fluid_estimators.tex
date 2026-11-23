@@ -1,0 +1,54 @@
+\documentclass{article}
+
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{geometry}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage[style=alphabetic,sorting=ynt]{biblatex}
+
+\begin{document}
+
+Population level dynamics for the kinetic particles in KDMC, pseudo-time simulation:
+\begin{gather}
+    \partial_t \varphi_{kin}(x,v,t) + v\partial_x \varphi_{kin}(x,v,t)\\\label{eq:pop_dyn_kin_a}
+    = S(x,v)\delta(t) - R_t(x,v)\varphi_{kin}(x,v,t) + \sum_{k=1}^{+\infty}\mathcal{M}(v;x)\varphi_{fluid}(x, k\Delta t)\delta(t - k\Delta t)\\
+    \varphi_{kin}(x,v,t) = 0 \quad \forall t<0\,.\label{eq:pop_dyn_kin_c}
+\end{gather}
+
+Population-level dynamics for the fluid particles in KDMC, pseudo-time simulation:
+\begin{gather}
+    \partial_t \varphi_{fluid}(x,t) + \partial_x \bigl(u_p(x)\varphi_{fluid}(x,t)\bigr)\\
+    = \partial_x\Bigl(\frac{1}{R_{cx}(x)}\partial_x\bigl(\sigma_p^2(x)\varphi_{fluid}(x,t)\bigr)\Bigr) - R_i(x)\varphi_{fluid}(x,t)\\
+    + \int_{-\infty}^{+\infty}R_{cx}(x,v)\varphi_{kin}(x,v,t)dv - \sum_{k=1}^{+\infty}\varphi_{fluid}(x,k\Delta t)\delta(t-k\Delta t)\\
+    \varphi_{fluid}(x,v,t) = 0 \quad \forall t<0\,.
+\end{gather}
+
+Taking the time-integral \(\int_{0}^{+\infty}.\,dt\), we obtain
+\begin{gather}
+    \partial_x \bigl(u_p(x)\phi_{fluid}(x)\bigr) = \partial_x\Bigl(\frac{1}{R_{cx}(x)}\partial_x\bigl(\sigma_p^2(x)\phi_{fluid}(x)\bigr)\Bigr) - R_i(x)\phi_{fluid}(x)\\
+    + \underbrace{\int_{-\infty}^{+\infty}R_{cx}(x,v)\phi_{kin}(x,v)dv - \sum_{k=1}^{+\infty}\varphi_{fluid}(x,k\Delta t)}_{S_{FI}(x)}\,.
+\end{gather}
+
+This suggests the KD-FI fluid estimation method (Zhirui's estimation method, first variant): estimate the density of particles at the start of a fluid flight (\(\int_{-\infty}^{+\infty}R_{cx}(x,v)\phi_{kin}(x,v)dv\)), subtract the density of particles at the end of a fluid flight (\(\sum_{k=1}^{+\infty}\varphi_{fluid}(x,k\Delta t)\)), and solve the corresponding steady-state advection-diffusion problem.
+
+To obtain the KD-FIK fluid estimation method (Zhirui's estimation method, second variant), one first needs to take the time derivative \(\int_{0}^{+\infty}.\,dt\) of Eqs. \ref{eq:pop_dyn_kin_a}-\ref{eq:pop_dyn_kin_c} to obtain the steady-state population level dynamics for the kinetic particles in KDMC:
+\begin{gather}
+    v\partial_x \phi_{kin}(x,v)
+    = S(x,v) - R_i(x,v)\varphi_{kin}(x,v,t)\\
+    - R_{cx}(x,v)\phi_{kin}(x,v) + \sum_{k=1}^{+\infty}\mathcal{M}(v;x)\varphi_{fluid}(x, k\Delta t)\,.
+\end{gather}
+
+Taking the integral \(\int_{-\infty}^{+\infty}.\,dv\), one obtains
+\begin{gather}
+    \int_{-\infty}^{+\infty}R_{cx}(x,v)\phi_{kin}(x,v)dv - \sum_{k=1}^{+\infty}\varphi_{fluid}(x,k\Delta t)\\
+    = \underbrace{\int_{-\infty}^{+\infty}S(x,v)dv - \partial_x m_1(x) - R_i(x) m_0(x)}_{S_{FIK}(x)}\,,
+\end{gather}
+where \(m_0(x)\) and \(m_1(x)\) are the zeroth and first moment of the steady-state kinetic distribution:
+\begin{gather}
+    m_0(x) = \int_{-\infty}^{+\infty}\phi_{kin}(x,v)dv\\
+    m_1(x) = \int_{-\infty}^{+\infty}v\phi_{kin}(x,v)dv\,.
+\end{gather}
+
+\end{document}
