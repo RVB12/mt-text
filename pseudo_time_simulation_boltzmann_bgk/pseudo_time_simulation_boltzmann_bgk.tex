@@ -1,0 +1,133 @@
+\documentclass{article}
+
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{geometry}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage[style=alphabetic,sorting=ynt]{biblatex}
+
+\newcommand*{\qed}{\null\nobreak\hfill\ensuremath{\square}}%
+
+\begin{document}
+
+\vspace{1cm}
+
+If \(\varphi(x,v,t)\) is a solution of the Boltzmann-BGK equation (the so-called pseudo-time Boltzmann-BGK equation)
+\begin{gather}
+    \partial_t \varphi(x,v,t) + v\partial_x \varphi(x,v,t) = - R_i(x,v) \varphi(x,v,t)\label{eq:boltzmann_bgk_pseudo_time_a}\\
+    + R_{cx}(x,v) \biggl(\mathcal{M}(v;x) \int_{-\infty}^{+\infty}\varphi(x,v,t)dv - \varphi(x,v,t)\biggr)\,,\label{eq:boltzmann_bgk_pseudo_time_b}\\
+    \varphi(x,v,0) = S(x,v)\label{eq:boltzmann_bgk_pseudo_time_c}\,,
+\end{gather}
+then
+\begin{gather}
+    \phi(x,v) = \int_0^{+\infty}\varphi(x,v,t)dt
+\end{gather}
+is a solution of the steady-state Boltzmann-BGK equation
+\begin{gather}
+    v\partial_x \phi(x,v) = S(x,v) - R_i(x, v) \phi(x,v)\label{eq:boltzmann_bgk_steady_state_a}\\
+    + R_{cx}(x,v) \biggl(\mathcal{M}(v;x) \int_{-\infty}^{+\infty}\phi(x,v)dv - \phi(x,v)\biggr)\,.\label{eq:boltzmann_bgk_steady_state_b}
+\end{gather}
+
+\underline{Proof:} By taking the integral \(\int_{0}^{+\infty}.\,dt\) of Eqs. \ref{eq:boltzmann_bgk_pseudo_time_a}-\ref{eq:boltzmann_bgk_pseudo_time_c}, one obtains
+\begin{gather}
+    \Bigl.\varphi(x,v,t)\Bigr|_{t=0}^{t=+\infty} + v\partial_x \phi(x,v) = - R_i(x,v) \phi(x,v)\\
+    + R_{cx}(x,v) \biggl(\mathcal{M}(v;x) \int_{-\infty}^{+\infty}\phi(x,v)dv - \phi(x,v)\biggr)\,.
+\end{gather}
+But \(\varphi(x,v,0) = S(x,v)\). Furthermore, in Eqs. \ref{eq:boltzmann_bgk_pseudo_time_a}-\ref{eq:boltzmann_bgk_pseudo_time_c}, particles disappear because of ionization, and there is no particle source for \(t>0\). Hence \(\varphi(x,v,+\infty)=0\). \qed
+
+\vspace{1cm}
+
+While the proof above is correct, it does not really give a physical intuition about why pseudo-time simulation works. The following, alternative proofs, try to give a better physical intuition about pseudo-time simulation.
+
+\underline{Proof 2:} Let \(K_{\text{any ncoll}}(x_0,v_0,t_0\rightarrow x_1,v_1,t_1)dx_1dv_1\) be the fraction of particles, starting at position \(x_0\), with velocity \(v_0\), at time \(t_0\), that arrive at a position in \([x_1,x_1+dx_1]\), with a velocity in \([v_1,v_1+dv_1]\), at time \(t_1\), in any number of collisions, when they undergo the velocity-jump process of Eqs. \ref{eq:boltzmann_bgk_steady_state_a}-\ref{eq:boltzmann_bgk_steady_state_b}.
+
+Then, clearly,
+\begin{equation}
+    \phi(x,v) = \int_{-\infty}^0\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v',t)K_{\text{any ncoll}}(x',v',t\rightarrow x,v,0)dx'dv'dt\,.\label{eq:steady_state_density}
+\end{equation}
+
+But \(S(x,v,t)\) is stationary (\(S(x,v,t_0) = S(x,v,t_1) = S(x,v)\ \forall t_1,t_2\in\mathbb{R}\)). Furthermore, since \(R_{cx}(x,v)\), \(R_i(x,v)\), and \(\mathcal{M}(v;x)\) are also stationary, it follows that \(K_{\text{any ncoll}}(x_0,v_0,t_0\rightarrow x_1,v_1,t_1)\) is stationary as well; in the sense that
+\begin{equation}
+    K_{\text{any ncoll}}(x_0,v_0,t_0\rightarrow x_1,v_1,t_1) = K_{\text{any ncoll}}(x_0,v_0,t_0+\tau\rightarrow x_1,v_1,t_1+\tau)\ \forall t_0,t_1,\tau\in\mathbb{R}\,.
+\end{equation}
+
+Hence, with the change of variable \(\bar{t}=-t\), Eq. \ref{eq:steady_state_density} can be rewritten as
+\begin{gather}
+    \phi(x,v) = - \int_{+\infty}^0\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v',-\bar{t})K_{\text{any ncoll}}(x',v',-\bar{t}\rightarrow x,v,0)dx'dv'd\bar{t}\\
+    = \int_0^{+\infty}\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,\bar{t})dx'dv'd\bar{t}\,.
+\end{gather}
+But one can see that
+\begin{equation}
+    \int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,\bar{t})dx'dv'
+\end{equation}
+is the solution of the velocity-jump process from Eqs. \ref{eq:boltzmann_bgk_pseudo_time_a}-\ref{eq:boltzmann_bgk_pseudo_time_c}. That is,
+\begin{equation}
+    \int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,\bar{t})dx'dv' = \varphi(x,v,\bar{t})\,.
+\end{equation}
+
+So, indeed, we obtain again the identity
+\begin{equation}
+    \phi(x,v) = \int_0^{+\infty}\varphi(x,v,t)dt\,.
+\end{equation}
+\qed
+
+\vspace{1cm}
+
+A last, and maybe even better variation of proof 2, that also gives physical intuition about transient dynamics before the steady-state solution, could go as follows.
+
+\underline{Proof 3:} To help getting a better physical intuition, it is helpful to consider the Boltzmann-BGK equation
+
+\begin{gather}
+    \partial_t f(x,v,t) + v\partial_x f(x,v,t) = S(x,v) - R_i(x,v) f(x,v,t)\label{eq:boltzmann_bgk_time_dependent_a}\\
+    + R_{cx}(x,v)(\mathcal{M}(v;x)\int_{-\infty}^{+\infty}f(x,v,t)dv - f(x,v,t))\,,\label{eq:boltzmann_bgk_time_dependent_b}\\
+    f(x,v,0) = f_0(x,v)\,,\label{eq:boltzmann_bgk_time_dependent_c}
+\end{gather}
+with arbitrary initial density \(f_0(x,v)\). (As we will see, the choice of \(f_0(x,v)\) has no influence on the remainder of this proof.)
+
+Clearly,
+\begin{equation}
+    \lim_{t\rightarrow+\infty}f(x,v,t) = \phi(x,v)\,.
+\end{equation}
+(That is, \(\phi(x,v)\) is equal to \(f(x,v,t)\) when it reaches steady-state.)
+
+Furthermore,
+\begin{gather}
+    f(x,v,t) = \int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}f_0(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,t)dx'dv'\\
+    + \int_0^t\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v',t')K_{\text{any ncoll}}(x',v',t'\rightarrow x,v,t)dx'dv'dt'\,.
+\end{gather}
+
+Hence,
+\begin{gather}
+    \phi(x,v) = \int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}f_0(x',v')\lim_{t\rightarrow+\infty}K_{\text{any ncoll}}(x',v',0\rightarrow x,v,t)dx'dv'\\
+    + \lim_{t\rightarrow+\infty} \int_0^t\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v',t')K_{\text{any ncoll}}(x',v',t'\rightarrow x,v,t)dx'dv'dt'\,.
+\end{gather}
+
+The first term in the identity above vanishes since all particles eventually ionize, such that
+\begin{equation}
+    \lim_{t\rightarrow+\infty}K_{\text{any ncoll}}(x',v',0\rightarrow x,v,t) = 0\,.
+\end{equation}
+
+Furthermore, in the same way as in proof 2 above, \(S(x,v,t)\) and \(K_{\text{any ncoll}}(x',v',0\rightarrow x,v,t)\) are stationary. Hence, one has
+\begin{equation}
+    \phi(x,v) = \lim_{t\rightarrow+\infty} \int_0^t\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,t-t')dx'dv'dt'\,.
+\end{equation}
+With the change of variable \(\bar{t}=t-t'\), this becomes
+\begin{gather}
+    \phi(x,v) = \lim_{t\rightarrow+\infty} - \int_t^0\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,\bar{t})dx'dv'd\bar{t}\\
+    = \lim_{t\rightarrow+\infty} \int_0^t\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,\bar{t})dx'dv'd\bar{t}\,.
+\end{gather}
+
+But, in the same way as in proof 2, we can see that
+\begin{equation}
+    \int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}S(x',v')K_{\text{any ncoll}}(x',v',0\rightarrow x,v,\bar{t})dx'dv' = \varphi(x,v,\bar{t})\,.
+\end{equation}
+
+So, indeed, we obtain again the identity
+\begin{equation}
+    \phi(x,v) = \int_0^{+\infty}\varphi(x,v,t)dt\,.
+\end{equation}
+\qed
+
+\end{document}
